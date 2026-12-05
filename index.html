@@ -160,15 +160,15 @@
   <div id="tactical-view" class="min-h-screen flex flex-col">
 
     <!-- 1. TOP TACTICAL TELEMETRY HEADER -->
-    <header class="sticky top-0 z-30 bg-[#09111e]/95 backdrop-blur-md border-b border-cure-border px-4 lg:px-6 py-3">
-      <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-[#09111e]/95 backdrop-blur-md border-b border-cure-border px-3 lg:px-5 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
 
         <!-- Left: Unit Identity & Live Status -->
-        <div class="flex items-center justify-between lg:justify-start gap-3">
-          <div class="flex items-center gap-3">
+        <div class="flex items-center justify-between sm:justify-start gap-2.5 shrink-0">
+          <div class="flex items-center gap-2.5">
             <!-- Custom SVG Tactical Emblem -->
-            <div class="relative w-10 h-10 rounded-xl bg-cure-panel border border-cure-cyan/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.2)] shrink-0">
-              <svg class="w-6 h-6 text-cure-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <div class="relative w-9 h-9 rounded-xl bg-cure-panel border border-cure-cyan/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.2)] shrink-0">
+              <svg class="w-5 h-5 text-cure-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <circle cx="12" cy="12" r="9" stroke-dasharray="4 2" />
                 <circle cx="12" cy="12" r="4" />
                 <line x1="12" y1="1" x2="12" y2="5" />
@@ -179,87 +179,101 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white uppercase">
+                <h1 class="text-sm font-extrabold tracking-wider text-white uppercase whitespace-nowrap">
                   CHAOS INSURGENCY <span class="text-cure-cyan">// OMEGA-1</span>
                 </h1>
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cure-cyan/10 text-cure-cyan border border-cure-cyan/30">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cure-cyan/10 text-cure-cyan border border-cure-cyan/30 whitespace-nowrap">
                   <span class="w-1.5 h-1.5 rounded-full bg-cure-cyan animate-ping"></span>
                   CONTAINMENT ACTIVE
                 </span>
               </div>
-              <p class="text-[11px] font-mono text-slate-400">
-                RDIA INTERNAL WATCHDOG DIVISION &bull; ZERO DOUBLE STANDARDS PROTOCOL
+              <p class="text-[10px] font-mono text-slate-400 whitespace-nowrap">
+                INTERNAL WATCHDOG DIVISION &bull; ZERO DOUBLE STANDARDS
               </p>
             </div>
           </div>
 
           <!-- Mobile Decoy Trigger -->
-          <button onclick="toggleDecoyMode(true)" class="lg:hidden px-3 py-2 rounded-xl bg-cure-amber/15 hover:bg-cure-amber/25 border border-cure-amber/50 text-cure-amber font-mono text-xs font-bold tracking-wider transition active:scale-95">
-            DECOY [ESC]
+          <button onclick="toggleDecoyMode(true)" class="sm:hidden px-2.5 py-1.5 rounded-xl bg-cure-amber/15 hover:bg-cure-amber/25 border border-cure-amber/50 text-cure-amber font-mono text-[11px] font-bold tracking-wider transition active:scale-95">
+            DECOY
           </button>
         </div>
 
         <!-- Center: Plague Inc: The Cure Style Global Gauges -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-5 flex-1 max-w-xl">
+        <div class="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex-1 max-w-md">
           <!-- Authority Integrity Gauge -->
-          <div class="bg-cure-panel/90 border border-cure-border rounded-xl px-3 py-2">
-            <div class="flex items-center justify-between text-[11px] font-mono mb-1">
-              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-sm bg-cure-cyan"></span>
-                AUTHORITY INTEGRITY
+          <div class="bg-cure-panel/90 border border-cure-border rounded-xl px-2.5 py-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono mb-1">
+              <span class="text-slate-300 font-semibold flex items-center gap-1 truncate">
+                <span class="w-1.5 h-1.5 rounded-sm bg-cure-cyan shrink-0"></span>
+                <span class="truncate">AUTHORITY</span>
               </span>
-              <span id="authority-score-text" class="text-cure-cyan font-bold">84%</span>
+              <span id="authority-score-text" class="text-cure-cyan font-bold shrink-0">84%</span>
             </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
               <div id="authority-bar" class="gauge-fill h-full bg-gradient-to-r from-cure-teal to-cure-cyan rounded-full" style="width: 84%"></div>
             </div>
           </div>
 
           <!-- Classroom Compliance Gauge -->
-          <div class="bg-cure-panel/90 border border-cure-border rounded-xl px-3 py-2">
-            <div class="flex items-center justify-between text-[11px] font-mono mb-1">
-              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-sm bg-cure-emerald"></span>
-                RULE COMPLIANCE
+          <div class="bg-cure-panel/90 border border-cure-border rounded-xl px-2.5 py-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono mb-1">
+              <span class="text-slate-300 font-semibold flex items-center gap-1 truncate">
+                <span class="w-1.5 h-1.5 rounded-sm bg-cure-emerald shrink-0"></span>
+                <span class="truncate">COMPLIANCE</span>
               </span>
-              <span id="compliance-score-text" class="text-cure-emerald font-bold">91%</span>
+              <span id="compliance-score-text" class="text-cure-emerald font-bold shrink-0">91%</span>
             </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
               <div id="compliance-bar" class="gauge-fill h-full bg-gradient-to-r from-emerald-500 to-cure-emerald rounded-full" style="width: 91%"></div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Rank Clearance Selector, Clock & Decoy Panic Button -->
-        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+        <!-- Right: Rank Clearance Selector, Clock & Decoy/Lock Controls -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full xl:w-auto shrink-0">
           <!-- Active Rank Clearance Switcher -->
-          <div class="flex items-center gap-2 bg-cure-panel border border-cure-border rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center gap-1.5 bg-cure-panel border border-cure-border rounded-xl px-2 py-1">
             <div class="flex flex-col">
-              <span class="text-[9px] font-mono text-slate-400 uppercase leading-none">ACTIVE RANK</span>
-              <select id="rank-selector" onchange="changeUserRank(this.value)" class="bg-transparent text-xs font-mono font-bold text-cure-cyan focus:outline-none cursor-pointer mt-0.5">
-                <option value="Member" class="bg-slate-900 text-slate-200">LVL 1: MEMBER (CREW)</option>
+              <span class="text-[9px] font-mono text-slate-400 uppercase leading-none">RANK</span>
+              <select id="rank-selector" onchange="changeUserRank(this.value)" class="bg-transparent text-[11px] font-mono font-bold text-cure-cyan focus:outline-none cursor-pointer mt-0.5">
+                <option value="Member" class="bg-slate-900 text-slate-200">LVL 1: MEMBER</option>
                 <option value="Co-ordinator" class="bg-slate-900 text-amber-300">LVL 2: CO-ORDINATOR</option>
-                <option value="Admin" class="bg-slate-900 text-cyan-300" selected>LVL 3: ADMIN (COMMAND)</option>
+                <option value="Admin" class="bg-slate-900 text-cyan-300" selected>LVL 3: ADMIN</option>
               </select>
             </div>
-            <span id="rank-badge-pill" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-cure-cyan/15 text-cure-cyan border border-cure-cyan/40">
+            <span id="rank-badge-pill" class="px-1.5 py-0.5 rounded-md text-[9px] font-mono font-extrabold bg-cure-cyan/15 text-cure-cyan border border-cure-cyan/40 whitespace-nowrap">
               FULL ACCESS
             </span>
           </div>
 
-          <div class="hidden xl:block text-right font-mono">
-            <div id="live-clock" class="text-xs font-bold text-slate-200">--:--:--</div>
-            <div id="sync-status-indicator" class="text-[10px] text-cure-teal flex items-center justify-end gap-1.5 transition-all duration-300">
+          <div class="hidden 2xl:block text-right font-mono whitespace-nowrap">
+            <div id="live-clock" class="text-[11px] font-bold text-slate-200">--:--:--</div>
+            <div id="sync-status-indicator" class="text-[9px] text-cure-teal flex items-center justify-end gap-1 transition-all duration-300">
               <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-cure-emerald"></span>
-              <span id="sync-status-text">SYNCED // LOCAL VAULT</span>
+              <span id="sync-status-text">SYNCED // VAULT</span>
             </div>
           </div>
 
-          <button onclick="toggleDecoyMode(true)" title="Press Escape anytime to activate Study Shield" class="hidden lg:flex px-3.5 py-2 rounded-xl bg-cure-amber/15 hover:bg-cure-amber/25 border border-cure-amber/50 text-cure-amber font-mono text-xs font-bold tracking-wider transition items-center gap-2 shadow-[0_0_15px_rgba(255,171,0,0.15)] active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button onclick="toggleDecoyMode(true)" title="Press Escape anytime to activate Study Shield" class="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-cure-amber/15 hover:bg-cure-amber/25 border border-cure-amber/50 text-cure-amber font-mono text-[11px] font-bold tracking-wider transition items-center gap-1.5 whitespace-nowrap active:scale-95">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             DECOY [ESC]
+          </button>
+
+          <button onclick="activateLockSystem()" title="Force Decoy on site entry; any user can restore" class="px-2.5 py-1.5 rounded-xl bg-cure-teal/15 hover:bg-cure-teal/25 border border-cure-teal/50 text-cure-teal font-mono text-[11px] font-bold tracking-wider transition flex items-center gap-1 whitespace-nowrap active:scale-95">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            LOCK
+          </button>
+
+          <button onclick="openUniversalDeadhandModal()" title="Emergency breach lockdown: opens Decoy on entry; Admin override only" class="px-2.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-cure-crimson text-cure-crimson font-mono text-[11px] font-extrabold tracking-wider transition flex items-center gap-1 whitespace-nowrap deadhand-pulse active:scale-95">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            DEADHAND
           </button>
         </div>
       </div>
@@ -589,6 +603,62 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 0B: UNIVERSAL DEADHAND BREACH CONFIRMATION                     -->
+  <!-- ===================================================================== -->
+  <div id="universal-deadhand-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="cure-panel rounded-2xl max-w-md w-full p-5 sm:p-6 border-2 border-cure-crimson shadow-[0_0_40px_rgba(255,61,87,0.35)] animate-card-enter space-y-4">
+      <div class="flex items-center gap-2.5 text-cure-crimson font-mono font-extrabold text-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-cure-crimson animate-ping"></span>
+        BREACH WARNING: ARM UNIVERSAL DEADHAND
+      </div>
+      <p class="text-xs text-slate-200 leading-relaxed">
+        If cover is blown (<strong>"bhanda phod diya"</strong>), activating <strong>Universal Deadhand</strong> immediately switches to the Decoy screen, forces Decoy on every site visit/refresh, and <strong class="text-cure-crimson">locks out command restoration for everyone—including Admins</strong>—until an Admin executes the override code <code class="text-cure-cyan">OMEGA-ADMIN-01</code>.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-cure-border font-mono text-xs">
+        <button onclick="closeUniversalDeadhandModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">
+          ABORT
+        </button>
+        <button onclick="confirmUniversalDeadhand()" class="px-4 py-2 rounded-xl bg-cure-crimson hover:bg-rose-500 text-white font-extrabold transition">
+          ENGAGE UNIVERSAL DEADHAND
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 0C: DEADHAND CANNOT REVERT DIALOG BOX                          -->
+  <!-- ===================================================================== -->
+  <div id="deadhand-blocked-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <h3 class="text-base font-bold text-slate-900">Cannot Revert Session</h3>
+        <button type="button" onclick="closeDeadhandBlockedModal()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg text-sm font-bold">
+          &times;
+        </button>
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed font-medium">
+        You cannot revert this session right now because Universal Deadhand is active.
+      </p>
+      <div class="bg-slate-100 border border-slate-200 rounded-xl p-3 space-y-2">
+        <label for="deadhand-dialog-override-input" class="block text-xs font-semibold text-slate-600">
+          Admin Override (optional): enter code to revert
+        </label>
+        <div class="flex items-center gap-2">
+          <input id="deadhand-dialog-override-input" type="password" placeholder="Admin override code" class="flex-1 rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-600" />
+          <button type="button" onclick="revertUniversalDeadhandFromDialog()" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold transition">
+            Admin Revert
+          </button>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeDeadhandBlockedModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 1: IN-GAME INCIDENT INSPECTION WINDOW (4 TABS)                  -->
   <!-- ===================================================================== -->
   <div id="incident-inspector-modal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
@@ -826,7 +896,7 @@
     <!-- Discreet Footer with Subtle Restore Trigger -->
     <footer class="max-w-4xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400">
       <span>Compiled for Class 6 Revision &bull; Academic Year 2026</span>
-      <button onclick="toggleDecoyMode(false)" class="text-slate-400 hover:text-slate-600 transition underline decoration-dotted">
+      <button id="decoy-footer-restore-btn" type="button" onclick="handleDecoyRestoreClick()" class="text-slate-400 hover:text-slate-600 transition underline decoration-dotted">
         Restore Session
       </button>
     </footer>
@@ -838,7 +908,7 @@
   <script>
     // Storage Keys
     const STORAGE_KEY = 'ci_omega1_command_state_v2';
-
+    const ADMIN_OVERRIDE_CODE = 'OMEGA-ADMIN-01';
     // Subject Classification Definitions (SUB-01 through SUB-05)
     const SUBJECT_MATRIX = {
       'SUB-01': {
@@ -984,6 +1054,7 @@
       selectedSectorId: 'SECTOR 01',
       activeTab: 'main',
       decoyActive: false,
+      siteLockMode: 'none', // 'none' | 'locked_decoy' | 'universal_deadhand'
       inspectedOpId: null,
       inspectorTab: 'overview',
       watchlistNotes: {},
@@ -1103,9 +1174,13 @@
           return JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
         const defaults = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const validLockModes = ['none', 'locked_decoy', 'universal_deadhand'];
+        const siteLockMode = validLockModes.includes(parsed.siteLockMode) ? parsed.siteLockMode : 'none';
         return {
           ...defaults,
           ...parsed,
+          siteLockMode,
+          decoyActive: siteLockMode !== 'none' ? true : Boolean(parsed.decoyActive),
           sectors: Array.isArray(parsed.sectors) && parsed.sectors.length > 0 ? parsed.sectors : defaults.sectors,
           incidents: Array.isArray(parsed.incidents) ? parsed.incidents : defaults.incidents,
           watchlistNotes: parsed.watchlistNotes && typeof parsed.watchlistNotes === 'object' ? parsed.watchlistNotes : {},
@@ -1127,14 +1202,26 @@
       indicator.classList.remove('text-cure-teal');
       indicator.classList.add('text-cure-emerald', 'scale-105');
       dot.classList.add('animate-ping');
-      text.textContent = 'SAVING TO VAULT...';
+      if (appState.siteLockMode === 'universal_deadhand') {
+        text.textContent = 'LOCKED // DEADHAND';
+      } else if (appState.siteLockMode === 'locked_decoy') {
+        text.textContent = 'LOCKED // DECOY ENTRY';
+      } else {
+        text.textContent = 'SAVING TO VAULT...';
+      }
 
       if (syncFlashTimeout) clearTimeout(syncFlashTimeout);
       syncFlashTimeout = setTimeout(() => {
         indicator.classList.remove('text-cure-emerald', 'scale-105');
         indicator.classList.add('text-cure-teal');
         dot.classList.remove('animate-ping');
-        text.textContent = 'SYNCED // LOCAL VAULT';
+        if (appState.siteLockMode === 'universal_deadhand') {
+          text.textContent = 'DEADHAND // ADMIN ONLY';
+        } else if (appState.siteLockMode === 'locked_decoy') {
+          text.textContent = 'LOCKED // DECOY ENTRY';
+        } else {
+          text.textContent = 'SYNCED // LOCAL VAULT';
+        }
       }, 650);
     }
 
@@ -2134,160 +2221,40 @@
       }
     }
 
-    function handleSubcodePresetChange() {
-      const subCode = document.getElementById('input-subcode').value;
-      const authCheckbox = document.getElementById('input-auth-mult');
-      // Automatically toggle Authority Multiplier for roles holding authority
-      authCheckbox.checked = (subCode === 'SUB-02' || subCode === 'SUB-03' || subCode === 'SUB-04' || subCode === 'SUB-05');
-    }
-
-    function handleCreateIncident(event) {
-      event.preventDefault();
-
-      const subject = document.getElementById('input-subject').value.trim();
-      const subCode = document.getElementById('input-subcode').value;
-      const sector = document.getElementById('input-sector').value;
-      const baseTier = parseInt(document.getElementById('input-tier').value, 10);
-      const timestamp = document.getElementById('input-when').value.trim();
-      const vaultCategory = document.getElementById('input-vault-tier').value;
-      const authMult = document.getElementById('input-auth-mult').checked;
-      const quote = document.getElementById('input-quote').value.trim();
-      const witnesses = document.getElementById('input-witnesses').value.trim() || '1 Witness';
-
-      const effectiveTier = Math.min(4, baseTier + (authMult ? 1 : 0));
-
-      const newOp = {
-        id: `OP-${Math.floor(104 + Math.random() * 890)}`,
-        timestamp,
-        subject,
-        subCode,
-        sector,
-        baseTier,
-        authorityMultiplier: authMult,
-        effectiveTier,
-        stage: 0,
-        standby: false,
-        deadhandTriggered: false,
-        vaultCategory,
-        witnesses,
-        activeInitiatives: ['init_doc_verify'],
-        quote
-      };
-
-      const secObj = appState.sectors.find(s => s.id === sector);
-      if (secObj && effectiveTier > secObj.tier) {
-        secObj.tier = effectiveTier;
-      }
-
-      appState.incidents.unshift(newOp);
-      saveState(`Logged ${newOp.id} (${subCode}) in ${sector}`);
-      renderAll();
-      toggleNewOpModal(false);
-      document.getElementById('new-op-form').reset();
-      document.getElementById('input-auth-mult').checked = true;
-
-      showToast(
-        `Incident ${newOp.id} (${subCode}) logged by ${appState.userRank}. Click card to inspect.`,
-        effectiveTier >= 3 ? 'amber' : 'cyan'
-      );
-    }
-    // JSON Backup Export, Import & Confirmed Factory Reset
-    function exportVaultJson() {
-      try {
-        const exportPayload = {
-          app: 'CHAOS_INSURGENCY_OMEGA1',
-          exportedAt: new Date().toISOString(),
-          state: {
-            ...appState,
-            inspectedOpId: null
-          }
-        };
-        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const dateStamp = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `omega1_vault_backup_${dateStamp}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        recordTelemetry('Exported .JSON Vault Backup');
-        saveState();
-        showToast('Vault backup exported as .JSON file.', 'emerald');
-      } catch (err) {
-        console.error('Export error:', err);
-        showToast('Failed to export .JSON backup.', 'crimson');
+    // Instant Decoy Mode ('STUDY SHIELD') & Site-Entry Lock States
+    function renderDecoyLockBanner() {
+      const footerBtn = document.getElementById('decoy-footer-restore-btn');
+      if (footerBtn) {
+        footerBtn.classList.remove('hidden');
       }
     }
 
-    function importVaultJson(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const importedState = parsed && parsed.state ? parsed.state : parsed;
-          if (!importedState || !Array.isArray(importedState.incidents)) {
-            throw new Error('Invalid vault schema');
-          }
-          const defaults = JSON.parse(JSON.stringify(DEFAULT_STATE));
-          appState = {
-            ...defaults,
-            ...importedState,
-            inspectedOpId: null,
-            sectors: Array.isArray(importedState.sectors) ? importedState.sectors : defaults.sectors,
-            watchlistNotes: importedState.watchlistNotes || {},
-            telemetryLog: Array.isArray(importedState.telemetryLog) ? importedState.telemetryLog : defaults.telemetryLog
-          };
-          saveState(`Imported .JSON backup (${appState.incidents.length} records)`);
-          updateRankUI();
-          renderAll();
-          showToast(`Successfully imported ${appState.incidents.length} records from backup.`, 'emerald');
-        } catch (err) {
-          console.error('Import error:', err);
-          showToast('Invalid .JSON backup file format.', 'crimson');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
+    function openDeadhandBlockedModal() {
+      const modal = document.getElementById('deadhand-blocked-modal');
+      const inputEl = document.getElementById('deadhand-dialog-override-input');
+      if (inputEl) inputEl.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
-    function openResetConfirmModal() {
-      const modal = document.getElementById('reset-confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    function closeDeadhandBlockedModal() {
+      const modal = document.getElementById('deadhand-blocked-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function closeResetConfirmModal() {
-      const modal = document.getElementById('reset-confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function confirmFactoryReset() {
-      localStorage.removeItem(STORAGE_KEY);
-      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState('Factory reset executed — default drills restored');
-      closeResetConfirmModal();
-      closeIncidentInspector();
-      updateRankUI();
-      renderAll();
-      showToast('Factory data restored and saved to localStorage.', 'cyan');
-    }
-
-    // Instant Decoy Mode ('STUDY SHIELD') with Smooth Transition
-    function toggleDecoyMode(enable) {
+    function applyDecoyViewState(enable, persist = true) {
       const overlay = document.getElementById('shield-transition');
       const tacticalView = document.getElementById('tactical-view');
       const decoyView = document.getElementById('decoy-view');
 
-      overlay.style.opacity = '1';
-      setTimeout(() => {
+      const performSwitch = () => {
         appState.decoyActive = enable;
-        saveState();
+        renderDecoyLockBanner();
         if (enable) {
           tacticalView.classList.add('hidden');
           decoyView.classList.remove('hidden');
@@ -2297,13 +2264,317 @@
           tacticalView.classList.remove('hidden');
           document.title = 'CHAOS INSURGENCY // OMEGA-1 COMMAND';
         }
+        if (persist) saveState();
+      };
+
+      if (!overlay) {
+        performSwitch();
+        return;
+      }
+
+      overlay.style.opacity = '1';
+      setTimeout(() => {
+        performSwitch();
         overlay.style.opacity = '0';
       }, 160);
+    }
+
+    function toggleDecoyMode(enable) {
+      if (!enable && appState.siteLockMode === 'universal_deadhand') {
+        applyDecoyViewState(true, false);
+        showToast('LOCKED: Universal Deadhand active. Admin override required.', 'crimson');
+        return;
+      }
+      if (!enable && appState.siteLockMode === 'locked_decoy') {
+        appState.siteLockMode = 'none';
+        recordTelemetry('Locked Decoy cleared via session restore');
+      }
+      applyDecoyViewState(enable, true);
+    }
+
+    function activateLockSystem() {
+      appState.siteLockMode = appState.siteLockMode === 'universal_deadhand' ? 'universal_deadhand' : 'locked_decoy';
+      appState.decoyActive = true;
+      recordTelemetry('LOCK SYSTEM engaged — Decoy set as site entry (restorable by anyone)');
+      applyDecoyViewState(true, true);
+      showToast('LOCK SYSTEM active: Decoy opens on site entry; anyone can restore.', 'amber');
+    }
+
+    function restoreLockedDecoy() {
+      if (appState.siteLockMode === 'universal_deadhand') {
+        showToast('Universal Deadhand active — use Admin Override to revert.', 'crimson');
+        return;
+      }
+      appState.siteLockMode = 'none';
+      recordTelemetry('Command session restored from LOCK SYSTEM');
+      applyDecoyViewState(false, true);
+      showToast('Command session restored.', 'emerald');
+    }
+
+    function handleDecoyRestoreClick() {
+      if (appState.siteLockMode === 'universal_deadhand') {
+        openDeadhandBlockedModal();
+        return;
+      }
+      restoreLockedDecoy();
+    }
+
+    function openUniversalDeadhandModal() {
+      const modal = document.getElementById('universal-deadhand-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeUniversalDeadhandModal() {
+      const modal = document.getElementById('universal-deadhand-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmUniversalDeadhand() {
+      closeUniversalDeadhandModal();
+      closeIncidentInspector();
+      toggleNewOpModal(false);
+      appState.siteLockMode = 'universal_deadhand';
+      appState.decoyActive = true;
+      recordTelemetry('CRITICAL BREACH: UNIVERSAL DEADHAND ENGAGED — All ranks locked out including Admin');
+      applyDecoyViewState(true, true);
+      showToast('UNIVERSAL DEADHAND ENGAGED: System locked out even for Admins.', 'crimson');
+    }
+    function openResetConfirmModal() {
+      const modal = document.getElementById('reset-confirm-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetConfirmModal() {
+      const modal = document.getElementById('reset-confirm-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmFactoryReset() {
+      closeResetConfirmModal();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.error('Failed to clear localStorage:', err);
+      }
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      recordTelemetry('Factory reset executed — default training records restored');
+      saveState();
+      updateRankUI();
+      renderAll();
+      applyDecoyViewState(false, false);
+      showToast('Vault reset to factory training drills.', 'cyan');
+    }
+
+    function exportVaultJson() {
+      try {
+        const payload = JSON.stringify({
+          ...appState,
+          inspectedOpId: null,
+          exportedAt: new Date().toISOString()
+        }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `omega1-vault-backup-${Date.now()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        recordTelemetry('Exported vault backup (.JSON)');
+        saveState();
+        showToast('Vault exported as .JSON backup.', 'emerald');
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('Could not export .JSON backup.', 'crimson');
+      }
+    }
+
+    function importVaultJson(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          if (!parsed || typeof parsed !== 'object') {
+            showToast('Invalid .JSON vault file.', 'crimson');
+            return;
+          }
+          const defaults = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const validLockModes = ['none', 'locked_decoy', 'universal_deadhand'];
+          const siteLockMode = validLockModes.includes(parsed.siteLockMode) ? parsed.siteLockMode : 'none';
+          appState = {
+            ...defaults,
+            ...parsed,
+            siteLockMode,
+            decoyActive: siteLockMode !== 'none' ? true : Boolean(parsed.decoyActive),
+            sectors: Array.isArray(parsed.sectors) && parsed.sectors.length > 0 ? parsed.sectors : defaults.sectors,
+            incidents: Array.isArray(parsed.incidents) ? parsed.incidents : defaults.incidents,
+            watchlistNotes: parsed.watchlistNotes && typeof parsed.watchlistNotes === 'object' ? parsed.watchlistNotes : {},
+            telemetryLog: Array.isArray(parsed.telemetryLog) ? parsed.telemetryLog : defaults.telemetryLog
+          };
+          recordTelemetry(`Imported vault snapshot from ${file.name}`);
+          saveState();
+          updateRankUI();
+          renderAll();
+          applyDecoyViewState(appState.decoyActive, false);
+          showToast(`Imported ${file.name} into Local Vault.`, 'emerald');
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Failed to parse .JSON file.', 'crimson');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function copyFormattedBriefing() {
+      const lines = [
+        'CHAOS INSURGENCY // OMEGA-1 — FACTUAL BRIEFING',
+        `Rank: ${appState.userRank} | Active Records: ${appState.incidents.length}`,
+        '----------------------------------------'
+      ];
+      appState.incidents.forEach(op => {
+        const subMeta = SUBJECT_MATRIX[op.subCode] || SUBJECT_MATRIX['SUB-02'];
+        lines.push(`[${op.id}] T${op.effectiveTier} | ${op.sector} | ${op.timestamp}`);
+        lines.push(`Subject: ${op.subject} (${subMeta.code}: ${subMeta.title}) | Stage: ${STAGE_NAMES[op.stage]}`);
+        lines.push(`Record: "${op.quote}"`);
+        lines.push('');
+      });
+      const text = lines.join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Formatted briefing copied to clipboard.', 'emerald');
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('Clipboard copy blocked in this frame.', 'amber');
+      } finally {
+        ta.remove();
+      }
+    }
+
+    function handleSubcodePresetChange() {
+      const code = document.getElementById('input-subcode').value;
+      const authCheckbox = document.getElementById('input-auth-mult');
+      if (authCheckbox) {
+        authCheckbox.checked = code === 'SUB-02' || code === 'SUB-03' || code === 'SUB-04' || code === 'SUB-05';
+      }
+    }
+
+    function handleCreateIncident(event) {
+      event.preventDefault();
+      const subject = document.getElementById('input-subject').value.trim();
+      const subCode = document.getElementById('input-subcode').value;
+      const sector = document.getElementById('input-sector').value;
+      const baseTier = parseInt(document.getElementById('input-tier').value, 10);
+      const timestamp = document.getElementById('input-when').value.trim();
+      const vaultCategory = document.getElementById('input-vault-tier').value;
+      const authorityMultiplier = document.getElementById('input-auth-mult').checked;
+      const quote = document.getElementById('input-quote').value.trim();
+      const witnesses = document.getElementById('input-witnesses').value.trim() || 'Unspecified';
+
+      if (!subject || !timestamp || !quote) return;
+
+      const nextNum = 100 + appState.incidents.length + 1;
+      const newOp = {
+        id: `OP-${nextNum}`,
+        timestamp,
+        subject,
+        subCode,
+        sector,
+        baseTier,
+        authorityMultiplier,
+        effectiveTier: Math.min(4, baseTier + (authorityMultiplier ? 1 : 0)),
+        stage: 0,
+        standby: false,
+        deadhandTriggered: false,
+        vaultCategory,
+        witnesses,
+        activeInitiatives: ['init_doc_verify'],
+        quote
+      };
+
+      appState.incidents.unshift(newOp);
+      toggleNewOpModal(false);
+      document.getElementById('new-op-form').reset();
+      saveState(`Created ${newOp.id} against ${subject} (${subCode})`);
+      renderAll();
+      showToast(`${newOp.id} logged to Main & Backup Vaults.`, 'cyan');
+    }
+
+    function revertUniversalDeadhand() {
+      const inputEl = document.getElementById('deadhand-override-input');
+      const code = inputEl ? inputEl.value.trim() : '';
+      if (code !== ADMIN_OVERRIDE_CODE) {
+        showToast('INVALID ADMIN OVERRIDE CODE.', 'crimson');
+        return;
+      }
+      if (inputEl) inputEl.value = '';
+      closeDeadhandBlockedModal();
+      appState.siteLockMode = 'none';
+      appState.userRank = 'Admin';
+      appState.decoyActive = false;
+      updateRankUI();
+      recordTelemetry('ADMIN OVERRIDE VERIFIED: Universal Deadhand lifted by Admin');
+      applyDecoyViewState(false, true);
+      renderAll();
+      showToast('Universal Deadhand reverted. Admin Command access restored.', 'emerald');
+    }
+
+    function revertUniversalDeadhandFromDialog() {
+      const inputEl = document.getElementById('deadhand-dialog-override-input');
+      const code = inputEl ? inputEl.value.trim() : '';
+      if (code !== ADMIN_OVERRIDE_CODE) {
+        showToast('You cannot revert: invalid override code.', 'crimson');
+        return;
+      }
+      if (inputEl) inputEl.value = '';
+      closeDeadhandBlockedModal();
+      appState.siteLockMode = 'none';
+      appState.userRank = 'Admin';
+      appState.decoyActive = false;
+      updateRankUI();
+      recordTelemetry('ADMIN OVERRIDE VERIFIED: Universal Deadhand lifted by Admin');
+      applyDecoyViewState(false, true);
+      renderAll();
+      showToast('Universal Deadhand reverted. Admin Command access restored.', 'emerald');
     }
 
     // Keyboard Shortcut: ESC closes modals first, or triggers Decoy Mode immediately
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const blockedModal = document.getElementById('deadhand-blocked-modal');
+        if (blockedModal && !blockedModal.classList.contains('hidden')) {
+          closeDeadhandBlockedModal();
+          return;
+        }
+        const dhModal = document.getElementById('universal-deadhand-modal');
+        if (dhModal && !dhModal.classList.contains('hidden')) {
+          closeUniversalDeadhandModal();
+          return;
+        }
         const resetModal = document.getElementById('reset-confirm-modal');
         if (resetModal && !resetModal.classList.contains('hidden')) {
           closeResetConfirmModal();
@@ -2317,6 +2588,11 @@
         const newModal = document.getElementById('new-op-modal');
         if (newModal && !newModal.classList.contains('hidden')) {
           toggleNewOpModal(false);
+          return;
+        }
+        if (appState.siteLockMode === 'universal_deadhand') {
+          applyDecoyViewState(true, false);
+          showToast('Universal Deadhand active — Admin override required.', 'crimson');
           return;
         }
         toggleDecoyMode(!appState.decoyActive);
@@ -2381,8 +2657,8 @@
       startClock();
       updateRankUI();
       renderAll();
-      if (appState.decoyActive) {
-        toggleDecoyMode(true);
+      if (appState.siteLockMode === 'universal_deadhand' || appState.siteLockMode === 'locked_decoy' || appState.decoyActive) {
+        applyDecoyViewState(true, false);
       }
     };
   </script>
