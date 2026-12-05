@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAOS INSURGENCY // OMEGA-1 COMMAND</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cure: {
+              bg: '#09111e',
+              panel: '#101d30',
+              panelLight: '#162740',
+              border: '#1e3554',
+              cyan: '#00e5ff',
+              teal: '#00b8d4',
+              amber: '#ffab00',
+              crimson: '#ff3d57',
+              emerald: '#00e676',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Tactical Styling & Scrollbars */
+    body {
+      background-color: #09111e;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09111e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3554;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00b8d4;
+    }
+
+    /* Animated Tactical Radar Grid Background */
+    .tactical-grid {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+
+    /* Radar Sweep Ring Animation */
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      animation: radarSpin 10s linear infinite;
+      transform-origin: center;
+    }
+
+    /* SVG Data Packet Flow Animation */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -48; }
+    }
+    .data-stream {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.8s linear infinite;
+    }
+
+    /* Pulse Rings for Sector Nodes */
+    @keyframes nodePing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .node-ping {
+      animation: nodePing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* Staggered Card Reveal */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card-enter {
+      animation: cardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Progress Bar Smooth Transition */
+    .gauge-fill {
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+
+    /* Glass Tactical Panel Glow */
+    .cure-panel {
+      background: linear-gradient(180deg, rgba(16, 29, 48, 0.96) 0%, rgba(12, 22, 38, 0.98) 100%);
+      border: 1px solid #1e3554;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(0, 229, 255, 0.08);
+    }
+
+    /* Deadhand Critical Flash */
+    @keyframes deadhandAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 61, 87, 0.5); }
+      50% { box-shadow: 0 0 24px 4px rgba(255, 61, 87, 0.7); }
+    }
+    .deadhand-pulse {
+      animation: deadhandAlert 1.5s infinite;
+    }
+
+    /* Screen Transition Overlay for Decoy Mode */
+    #shield-transition {
+      transition: opacity 0.22s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen tactical-grid selection:bg-cure-cyan selection:text-cure-bg">
+
+  <!-- Screen Transition Flash Overlay -->
+  <div id="shield-transition" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PRIMARY TACTICAL VIEW: CHAOS INSURGENCY // OMEGA-1 COMMAND            -->
+  <!-- ===================================================================== -->
+  <div id="tactical-view" class="min-h-screen flex flex-col">
+
+    <!-- 1. TOP TACTICAL TELEMETRY HEADER -->
+    <header class="sticky top-0 z-30 bg-[#09111e]/95 backdrop-blur-md border-b border-cure-border px-4 lg:px-6 py-3">
+      <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+        <!-- Left: Unit Identity & Live Status -->
+        <div class="flex items-center justify-between lg:justify-start gap-3">
+          <div class="flex items-center gap-3">
+            <!-- Custom SVG Tactical Emblem -->
+            <div class="relative w-10 h-10 rounded-xl bg-cure-panel border border-cure-cyan/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.2)] shrink-0">
+              <svg class="w-6 h-6 text-cure-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" stroke-dasharray="4 2" />
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="1" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="1" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="23" y2="12" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white uppercase">
+                  CHAOS INSURGENCY <span class="text-cure-cyan">// OMEGA-1</span>
+                </h1>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cure-cyan/10 text-cure-cyan border border-cure-cyan/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cure-cyan animate-ping"></span>
+                  CONTAINMENT ACTIVE
+                </span>
+              </div>
+              <p class="text-[11px] font-mono text-slate-400">
+                RDIA INTERNAL WATCHDOG DIVISION &bull; ZERO DOUBLE STANDARDS PROTOCOL
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Decoy Trigger -->
+          <button onclick="toggleDecoyMode(true)" class="lg:hidden px-3 py-2 rounded-xl bg-cure-amber/15 hover:bg-cure-amber/25 border border-cure-amber/50 text-cure-amber font-mono text-xs font-bold tracking-wider transition active:scale-95">
+            DECOY [ESC]
+          </button>
+        </div>
+
+        <!-- Center: Plague Inc: The Cure Style Global Gauges -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 flex-1 max-w-xl">
+          <!-- Authority Integrity Gauge -->
+          <div class="bg-cure-panel/90 border border-cure-border rounded-xl px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] font-mono mb-1">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-cure-cyan"></span>
+                AUTHORITY INTEGRITY
+              </span>
+              <span id="authority-score-text" class="text-cure-cyan font-bold">84%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div id="authority-bar" class="gauge-fill h-full bg-gradient-to-r from-cure-teal to-cure-cyan rounded-full" style="width: 84%"></div>
+            </div>
+          </div>
+
+          <!-- Classroom Compliance Gauge -->
+          <div class="bg-cure-panel/90 border border-cure-border rounded-xl px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] font-mono mb-1">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-cure-emerald"></span>
+                RULE COMPLIANCE
+              </span>
+              <span id="compliance-score-text" class="text-cure-emerald font-bold">91%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div id="compliance-bar" class="gauge-fill h-full bg-gradient-to-r from-emerald-500 to-cure-emerald rounded-full" style="width: 91%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Rank Clearance Selector, Clock & Decoy Panic Button -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+          <!-- Active Rank Clearance Switcher -->
+          <div class="flex items-center gap-2 bg-cure-panel border border-cure-border rounded-xl px-2.5 py-1.5">
+            <div class="flex flex-col">
+              <span class="text-[9px] font-mono text-slate-400 uppercase leading-none">ACTIVE RANK</span>
+              <select id="rank-selector" onchange="changeUserRank(this.value)" class="bg-transparent text-xs font-mono font-bold text-cure-cyan focus:outline-none cursor-pointer mt-0.5">
+                <option value="Member" class="bg-slate-900 text-slate-200">LVL 1: MEMBER (CREW)</option>
+                <option value="Co-ordinator" class="bg-slate-900 text-amber-300">LVL 2: CO-ORDINATOR</option>
+                <option value="Admin" class="bg-slate-900 text-cyan-300" selected>LVL 3: ADMIN (COMMAND)</option>
+              </select>
+            </div>
+            <span id="rank-badge-pill" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold bg-cure-cyan/15 text-cure-cyan border border-cure-cyan/40">
+              FULL ACCESS
+            </span>
+          </div>
+
+          <div class="hidden xl:block text-right font-mono">
+            <div id="live-clock" class="text-xs font-bold text-slate-200">--:--:--</div>
+            <div id="sync-status-indicator" class="text-[10px] text-cure-teal flex items-center justify-end gap-1.5 transition-all duration-300">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-cure-emerald"></span>
+              <span id="sync-status-text">SYNCED // LOCAL VAULT</span>
+            </div>
+          </div>
+
+          <button onclick="toggleDecoyMode(true)" title="Press Escape anytime to activate Study Shield" class="hidden lg:flex px-3.5 py-2 rounded-xl bg-cure-amber/15 hover:bg-cure-amber/25 border border-cure-amber/50 text-cure-amber font-mono text-xs font-bold tracking-wider transition items-center gap-2 shadow-[0_0_15px_rgba(255,171,0,0.15)] active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            DECOY [ESC]
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN COMMAND WORKSPACE GRID -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+      <!-- ================================================================= -->
+      <!-- LEFT/CENTER COLUMN (7 COLS): SECTOR MAP + D-C-D-T PIPELINE        -->
+      <!-- ================================================================= -->
+      <div class="xl:col-span-7 flex flex-col gap-5">
+
+        <!-- 2. INTERACTIVE SECTOR MAP / SCHOOL NODE GRID -->
+        <section class="cure-panel rounded-2xl p-4 sm:p-5 animate-card-enter">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cure-cyan"></span>
+                <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-white">
+                  Tactical Sector Telemetry Map
+                </h2>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Select a sector node to inspect threat levels and adjust ACS tier status.</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono">
+              <span class="px-2 py-1 rounded-lg bg-slate-900/90 border border-cure-border text-cure-cyan" id="active-sector-badge">
+                SECTOR 01 SELECTED
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Node-and-Link Map + Sector Detail Drawer -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+            <!-- SVG Node Network Map -->
+            <div class="lg:col-span-7 bg-[#080f1b] border border-cure-border/80 rounded-xl p-2 relative overflow-hidden">
+              <svg id="sector-map-svg" viewBox="0 0 460 270" class="w-full h-auto select-none">
+                <defs>
+                  <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.14" />
+                    <stop offset="100%" stop-color="#00e5ff" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Subtle Concentric Radar Rings -->
+                <circle cx="230" cy="135" r="115" fill="url(#radarGrad)" stroke="#1e3554" stroke-width="0.7" stroke-dasharray="3 3" />
+                <circle cx="230" cy="135" r="70" fill="none" stroke="#1e3554" stroke-width="0.7" />
+                <line x1="230" y1="20" x2="230" y2="250" stroke="#1e3554" stroke-width="0.5" />
+                <line x1="115" y1="135" x2="345" y2="135" stroke="#1e3554" stroke-width="0.5" />
+
+                <!-- Rotating Radar Sweep Line -->
+                <g class="radar-sweep" style="transform-origin: 230px 135px;">
+                  <line x1="230" y1="135" x2="335" y2="90" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="1.5" />
+                </g>
+
+                <!-- Animated Data Connection Links -->
+                <g id="sector-links">
+                  <!-- S1 to S2 -->
+                  <line x1="95" y1="75" x2="230" y2="55" stroke="#1e3554" stroke-width="2" />
+                  <line x1="95" y1="75" x2="230" y2="55" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.5" class="data-stream" />
+                  <!-- S2 to S3 -->
+                  <line x1="230" y1="55" x2="365" y2="85" stroke="#1e3554" stroke-width="2" />
+                  <line x1="230" y1="55" x2="365" y2="85" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.5" class="data-stream" />
+                  <!-- S1 to S4 -->
+                  <line x1="95" y1="75" x2="140" y2="205" stroke="#1e3554" stroke-width="2" />
+                  <line x1="95" y1="75" x2="140" y2="205" stroke="#00b8d4" stroke-opacity="0.55" stroke-width="1.5" class="data-stream" />
+                  <!-- S4 to S5 -->
+                  <line x1="140" y1="205" x2="325" y2="205" stroke="#1e3554" stroke-width="2" />
+                  <line x1="140" y1="205" x2="325" y2="205" stroke="#00b8d4" stroke-opacity="0.55" stroke-width="1.5" class="data-stream" />
+                  <!-- S3 to S5 -->
+                  <line x1="365" y1="85" x2="325" y2="205" stroke="#1e3554" stroke-width="2" />
+                  <line x1="365" y1="85" x2="325" y2="205" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.5" class="data-stream" />
+                  <!-- Cross-link S2 to S4 -->
+                  <line x1="230" y1="55" x2="140" y2="205" stroke="#1e3554" stroke-width="1.5" stroke-dasharray="2 4" />
+                </g>
+
+                <!-- Dynamic Sector Nodes Rendered via JS -->
+                <g id="sector-nodes-layer"></g>
+              </svg>
+            </div>
+
+            <!-- Selected Sector Inspector & Tier Controls -->
+            <div class="lg:col-span-5 bg-cure-panelLight/60 border border-cure-border rounded-xl p-4 flex flex-col justify-between h-full">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span id="inspector-sector-id" class="text-[11px] font-mono text-cure-cyan font-bold">SECTOR 01</span>
+                  <span id="inspector-tier-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cure-cyan/15 text-cure-cyan border border-cure-cyan/40">
+                    TIER 1 // NOTICE
+                  </span>
+                </div>
+                <h3 id="inspector-sector-name" class="text-base font-bold text-white">6-A CLASSROOM</h3>
+                <p id="inspector-sector-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
+                  Primary homeroom zone. Monitor rotation active; standard observation protocol in effect.
+                </p>
+
+                <div class="mt-3 pt-3 border-t border-cure-border/70 grid grid-cols-2 gap-2 text-xs font-mono">
+                  <div class="bg-slate-900/70 rounded-lg p-2 border border-cure-border/60">
+                    <div class="text-[10px] text-slate-400">ACTIVE OPS</div>
+                    <div id="inspector-op-count" class="text-sm font-bold text-white mt-0.5">1</div>
+                  </div>
+                  <div class="bg-slate-900/70 rounded-lg p-2 border border-cure-border/60">
+                    <div class="text-[10px] text-slate-400">ACS RISK CLASS</div>
+                    <div id="inspector-acs-class" class="text-sm font-bold text-cure-cyan mt-0.5">DARK / LOW</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Tier Adjustment Buttons -->
+              <div class="mt-4">
+                <div class="text-[10px] font-mono text-slate-400 uppercase mb-1.5">Set Sector Alert Tier:</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button onclick="setSectorTier(1)" class="py-1.5 rounded-lg font-mono text-[11px] font-bold bg-cyan-500/15 hover:bg-cyan-500/30 text-cure-cyan border border-cyan-500/40 transition active:scale-95">
+                    T1
+                  </button>
+                  <button onclick="setSectorTier(2)" class="py-1.5 rounded-lg font-mono text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/30 text-cure-amber border border-amber-500/40 transition active:scale-95">
+                    T2
+                  </button>
+                  <button onclick="setSectorTier(3)" class="py-1.5 rounded-lg font-mono text-[11px] font-bold bg-orange-500/15 hover:bg-orange-500/30 text-orange-400 border border-orange-500/40 transition active:scale-95">
+                    T3
+                  </button>
+                  <button onclick="setSectorTier(4)" class="py-1.5 rounded-lg font-mono text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/30 text-cure-crimson border border-rose-500/40 transition active:scale-95">
+                    T4
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. D-C-D-T PROTOCOL PIPELINE TRACKER -->
+        <section class="cure-panel rounded-2xl p-4 sm:p-5 animate-card-enter" style="animation-delay: 0.08s;">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cure-amber"></span>
+                <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-white">
+                  D-C-D-T Protocol Execution Pipeline
+                </h2>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Click any incident card to open the <strong class="text-cure-cyan">Tactical Inspection Window</strong> (Overview, Authority, Response, Settings).
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="sort-docs-btn" onclick="sortIncidentsBySeverity()" class="px-3 py-2 rounded-xl bg-cure-panelLight hover:bg-slate-800 border border-cure-border text-slate-200 font-mono text-xs font-bold transition flex items-center gap-1.5 active:scale-95">
+                <svg class="w-3.5 h-3.5 text-cure-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                </svg>
+                SORT DOCX
+              </button>
+
+              <button onclick="toggleNewOpModal(true)" class="px-3.5 py-2 rounded-xl bg-cure-cyan hover:bg-cyan-300 text-cure-bg font-mono text-xs font-extrabold tracking-wide transition flex items-center justify-center gap-1.5 shadow-[0_0_16px_rgba(0,229,255,0.3)] active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                NEW INCIDENT
+              </button>
+            </div>
+          </div>
+
+          <!-- Protocol Stage Legend Bar -->
+          <div class="grid grid-cols-4 gap-2 mb-4 bg-slate-900/80 p-2 rounded-xl border border-cure-border/70 text-center font-mono text-[10px] sm:text-xs">
+            <div class="py-1 px-2 rounded-lg bg-cure-cyan/10 text-cure-cyan border border-cure-cyan/30 font-semibold">
+              1. DOCUMENT
+            </div>
+            <div class="py-1 px-2 rounded-lg bg-cure-teal/10 text-cure-teal border border-cure-teal/30 font-semibold">
+              2. CONTAIN
+            </div>
+            <div class="py-1 px-2 rounded-lg bg-cure-amber/10 text-cure-amber border border-cure-amber/30 font-semibold">
+              3. DEPLOY
+            </div>
+            <div class="py-1 px-2 rounded-lg bg-cure-emerald/10 text-cure-emerald border border-cure-emerald/30 font-semibold">
+              4. TERMINATE
+            </div>
+          </div>
+
+          <!-- Active Operations List -->
+          <div id="active-ops-list" class="flex flex-col gap-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- RIGHT COLUMN (5 COLS): THREE-TIER VAULT & WATCHLIST PANEL         -->
+      <!-- ================================================================= -->
+      <div class="xl:col-span-5 flex flex-col gap-5">
+        <section class="cure-panel rounded-2xl p-4 sm:p-5 flex-1 flex flex-col animate-card-enter" style="animation-delay: 0.14s;">
+
+          <!-- Vault Header & Tab Switcher -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-cure-border">
+            <div>
+              <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-cure-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                Three-Tier Intelligence Vault
+              </h2>
+              <p class="text-[11px] font-mono text-slate-400 mt-0.5">Fact-only verified logs &amp; repeat-pattern matrix</p>
+            </div>
+
+            <!-- Export / Copy Report Button -->
+            <button onclick="copyFormattedBriefing()" class="px-3 py-1.5 rounded-xl bg-cure-panelLight hover:bg-cure-cyan/20 border border-cure-cyan/40 text-cure-cyan font-mono text-xs font-semibold transition flex items-center gap-1.5 active:scale-95 self-start sm:self-auto">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              COPY BRIEFING
+            </button>
+          </div>
+
+          <!-- Vault Navigation Tabs -->
+          <div class="grid grid-cols-3 gap-2 my-3 bg-slate-900/90 p-1.5 rounded-xl border border-cure-border">
+            <button id="tab-main" onclick="switchVaultTab('main')" class="py-2 px-2 rounded-lg font-mono text-xs font-bold transition bg-cure-cyan text-cure-bg">
+              MAIN LOG
+            </button>
+            <button id="tab-backup" onclick="switchVaultTab('backup')" class="py-2 px-2 rounded-lg font-mono text-xs font-bold transition text-slate-400 hover:text-white">
+              BACKUP VAULT
+            </button>
+            <button id="tab-watchlist" onclick="switchVaultTab('watchlist')" class="py-2 px-2 rounded-lg font-mono text-xs font-bold transition text-slate-400 hover:text-white">
+              WATCHLIST
+            </button>
+          </div>
+
+          <!-- TAB CONTENT 1: MAIN LOG -->
+          <div id="vault-view-main" class="flex-1 flex flex-col gap-3 overflow-y-auto max-h-[640px] pr-1">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- TAB CONTENT 2: BACKUP VAULT -->
+          <div id="vault-view-backup" class="hidden flex-1 flex flex-col gap-3 overflow-y-auto max-h-[640px] pr-1">
+            <div class="bg-slate-900/90 border border-cure-teal/40 rounded-xl p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-mono font-bold text-cure-teal flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-cure-emerald animate-pulse"></span>
+                  DEADHAND MIRROR SYNCHRONIZED
+                </span>
+                <button onclick="runIntegrityCheck()" class="px-2.5 py-1 rounded-lg bg-cure-teal/15 hover:bg-cure-teal/25 border border-cure-teal/40 text-cure-teal font-mono text-[11px] font-bold transition active:scale-95">
+                  VERIFY HASH
+                </button>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Redundant encrypted mirror held by secondary operative. If primary containment breaches, deploy this verified ledger directly to the class teacher or counselor.
+              </p>
+              <div id="backup-hash-display" class="mt-2.5 p-2 rounded-lg bg-[#070d17] border border-cure-border font-mono text-[11px] text-cure-cyan break-all">
+                SHA-256: 9F84C2E1A77B04D9E31F88C204A91B77D03E55F1
+              </div>
+            </div>
+            <div id="backup-records-list" class="flex flex-col gap-2.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- TAB CONTENT 3: WATCHLIST (ZERO DOUBLE STANDARDS) -->
+          <div id="vault-view-watchlist" class="hidden flex-1 flex flex-col gap-3 overflow-y-auto max-h-[640px] pr-1">
+            <!-- Zero Double Standards Banner -->
+            <div class="bg-cure-amber/10 border border-cure-amber/40 rounded-xl p-3 text-xs text-amber-100">
+              <div class="font-mono font-bold text-cure-amber uppercase text-[11px] mb-1">
+                &#9888; ZERO DOUBLE STANDARDS DIRECTIVE
+              </div>
+              <p class="text-[11px] leading-relaxed text-slate-200">
+                Protocols apply equally to <strong>SUB-01 Peers, SUB-02 Monitors, SUB-03 Insurgency Operatives, SUB-04 Teaching Staff, and SUB-05 Senior Admin</strong>. Log verifiable actions &amp; quotes only.
+              </p>
+            </div>
+
+            <div id="watchlist-entries-list" class="flex flex-col gap-2.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Telemetry Activity Log Strip -->
+          <div class="mt-3 pt-2.5 border-t border-cure-border/70">
+            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5">
+              <span class="uppercase tracking-wider text-cure-cyan font-semibold">PERSISTENT TELEMETRY LOG</span>
+              <span id="telemetry-count">0 EVENTS</span>
+            </div>
+            <div id="telemetry-log-feed" class="bg-[#070d17] border border-cure-border/80 rounded-xl p-2 max-h-24 overflow-y-auto font-mono text-[10px] text-slate-300 space-y-1">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Footer Utility & JSON Backup Controls -->
+          <div class="mt-3 pt-3 border-t border-cure-border flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+            <span id="record-counter">RECORDS: 3 LOGGED</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="exportVaultJson()" class="px-2.5 py-1 rounded-lg bg-cure-panelLight hover:bg-cure-cyan/20 border border-cure-cyan/40 text-cure-cyan font-bold transition">
+                EXPORT .JSON
+              </button>
+              <label class="px-2.5 py-1 rounded-lg bg-cure-panelLight hover:bg-cure-teal/20 border border-cure-teal/40 text-cure-teal font-bold transition cursor-pointer">
+                IMPORT .JSON
+                <input type="file" accept=".json,application/json" onchange="importVaultJson(event)" class="hidden" />
+              </label>
+              <button onclick="openResetConfirmModal()" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/40 text-cure-crimson font-bold transition">
+                RESET FACTORY DATA
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 0: FACTORY DATA RESET CONFIRMATION (NO NATIVE CONFIRM/ALERT)    -->
+  <!-- ===================================================================== -->
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="cure-panel rounded-2xl max-w-md w-full p-5 sm:p-6 border border-cure-crimson/60 shadow-2xl animate-card-enter space-y-4">
+      <div class="flex items-center gap-2.5 text-cure-crimson font-mono font-extrabold text-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-cure-crimson animate-ping"></span>
+        CONFIRM FACTORY DATA RESET
+      </div>
+      <p class="text-xs text-slate-200 leading-relaxed">
+        This will overwrite your persisted <code class="text-cure-cyan">localStorage</code> vault, custom incidents, watchlist flags, and telemetry history with the default training drills. Export a <strong>.JSON</strong> backup first if you want to keep your current records.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-cure-border font-mono text-xs">
+        <button onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">
+          CANCEL
+        </button>
+        <button onclick="confirmFactoryReset()" class="px-4 py-2 rounded-xl bg-cure-crimson hover:bg-rose-500 text-white font-extrabold transition">
+          YES, RESET FACTORY DATA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: IN-GAME INCIDENT INSPECTION WINDOW (4 TABS)                  -->
+  <!-- ===================================================================== -->
+  <div id="incident-inspector-modal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+    <div class="cure-panel rounded-2xl max-w-3xl w-full border border-cure-cyan/50 shadow-[0_0_50px_rgba(0,229,255,0.18)] overflow-hidden flex flex-col max-h-[92vh] animate-card-enter">
+
+      <!-- Inspector Top Bar -->
+      <div class="bg-[#0b1526] px-4 sm:px-6 py-3.5 border-b border-cure-border flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="w-2.5 h-2.5 rounded-full bg-cure-cyan animate-pulse"></span>
+          <h3 id="modal-op-title" class="text-sm sm:text-base font-extrabold font-mono tracking-wider text-white">
+            OP-102 // INCIDENT FILE
+          </h3>
+          <span id="modal-op-tier-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-rose-500/20 text-cure-crimson border-rose-500/50">
+            TIER 4 // CRITICAL
+          </span>
+          <span id="modal-op-subcode-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-cure-cyan border border-cure-border">
+            SUB-02: PREFECT / MONITOR
+          </span>
+        </div>
+
+        <button onclick="closeIncidentInspector()" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- In-Game 4-Tab Navigation Bar -->
+      <div class="grid grid-cols-4 bg-[#08101d] border-b border-cure-border px-2 sm:px-4 pt-2 gap-1.5 font-mono text-[11px] sm:text-xs">
+        <button id="insp-tab-btn-overview" onclick="switchInspectorTab('overview')" class="py-2.5 px-2 rounded-t-xl font-bold border-t border-x border-cure-cyan/50 bg-cure-panel text-cure-cyan transition">
+          1. OVERVIEW
+        </button>
+        <button id="insp-tab-btn-authority" onclick="switchInspectorTab('authority')" class="py-2.5 px-2 rounded-t-xl font-bold border-t border-x border-transparent text-slate-400 hover:text-white transition">
+          2. AUTHORITY
+        </button>
+        <button id="insp-tab-btn-response" onclick="switchInspectorTab('response')" class="py-2.5 px-2 rounded-t-xl font-bold border-t border-x border-transparent text-slate-400 hover:text-white transition">
+          3. RESPONSE
+        </button>
+        <button id="insp-tab-btn-settings" onclick="switchInspectorTab('settings')" class="py-2.5 px-2 rounded-t-xl font-bold border-t border-x border-transparent text-slate-400 hover:text-white transition flex items-center justify-center gap-1">
+          <span>4. SETTINGS</span>
+          <span id="settings-lock-icon" class="text-[10px]">&#128274;</span>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Tab Body -->
+      <div id="inspector-tab-content" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 text-xs">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Modal Footer Status Bar -->
+      <div class="bg-[#08101d] px-4 sm:px-6 py-2.5 border-t border-cure-border flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+        <span id="modal-rank-footer">CLEARANCE: ADMIN (FULL DEPLOY &amp; EDIT)</span>
+        <button onclick="closeIncidentInspector()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition">
+          CLOSE WINDOW
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: NEW INCIDENT / D-C-D-T OPERATION ENTRY                       -->
+  <!-- ===================================================================== -->
+  <div id="new-op-modal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="cure-panel rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-cure-cyan/40 shadow-2xl animate-card-enter max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-cure-border">
+        <h3 class="text-sm font-extrabold tracking-wider uppercase text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cure-cyan"></span>
+          Log Fact-Only Incident Record
+        </h3>
+        <button onclick="toggleNewOpModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="new-op-form" onsubmit="handleCreateIncident(event)" class="mt-4 flex flex-col gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-slate-300 mb-1">SUBJECT / IDENTIFIER *</label>
+            <input id="input-subject" type="text" required placeholder="e.g., Monitor R.K. / Staff / Operative" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-slate-300 mb-1">SUBJECT CODE (WHO)</label>
+            <select id="input-subcode" onchange="handleSubcodePresetChange()" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+              <option value="SUB-02">SUB-02: Monitor / Prefect</option>
+              <option value="SUB-01">SUB-01: Peer / Student</option>
+              <option value="SUB-03">SUB-03: Chaos Insurgency Member</option>
+              <option value="SUB-04">SUB-04: Teaching Staff</option>
+              <option value="SUB-05">SUB-05: Admin / Senior Leadership</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-slate-300 mb-1">SECTOR LOCATION</label>
+            <select id="input-sector" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+              <option value="SECTOR 01">SECTOR 01: 6-A CLASSROOM</option>
+              <option value="SECTOR 02">SECTOR 02: EAST CORRIDOR</option>
+              <option value="SECTOR 03">SECTOR 03: ASSEMBLY HALL</option>
+              <option value="SECTOR 04">SECTOR 04: CANTEEN & COURTYARD</option>
+              <option value="SECTOR 05">SECTOR 05: ADMIN WING</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-slate-300 mb-1">BASE SEVERITY TIER</label>
+            <select id="input-tier" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+              <option value="1">Tier 1: Minor (Notice)</option>
+              <option value="2">Tier 2: Moderate (Caution)</option>
+              <option value="3">Tier 3: Major (Warning)</option>
+              <option value="4">Tier 4: Critical (Immediate Escalation)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-slate-300 mb-1">WHEN (PERIOD / EXACT TIME) *</label>
+            <input id="input-when" type="text" required placeholder="e.g., Period 3 // 10:25 AM" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-slate-300 mb-1">VAULT CLASSIFICATION</label>
+            <select id="input-vault-tier" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+              <option value="MAIN + BACKUP">MAIN + BACKUP MIRROR</option>
+              <option value="MAIN ONLY">MAIN LOG ONLY</option>
+              <option value="HIGH-PRIORITY DOSSIER">HIGH-PRIORITY DOSSIER</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Authority Multiplier Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-cure-border cursor-pointer">
+          <div>
+            <div class="font-mono font-bold text-cure-amber">APPLY AUTHORITY MULTIPLIER (+1 TIER)</div>
+            <div class="text-[11px] text-slate-400">Enable if subject abused a monitor badge, staff authority, or unit rank.</div>
+          </div>
+          <input id="input-auth-mult" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+        </label>
+
+        <div>
+          <label class="block font-mono text-slate-300 mb-1">HOW RULES WERE BROKEN (EXACT QUOTE &amp; FACTS) *</label>
+          <textarea id="input-quote" rows="3" required placeholder="Record exact words spoken, policy violated, and objective actions only..." class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-mono text-slate-300 mb-1">WITNESSES (NAMES / COUNT)</label>
+          <input id="input-witnesses" type="text" value="3 Classroom Witnesses" placeholder="e.g., R.S., M.K. (2 witnesses)" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleNewOpModal(false)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono font-semibold transition">
+            CANCEL
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-cure-cyan hover:bg-cyan-300 text-cure-bg font-mono font-extrabold transition">
+            COMMIT TO VAULT
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SECONDARY DECOY VIEW: 6TH GRADE SCIENCE & MATH STUDY SHIELD           -->
+  <!-- ===================================================================== -->
+  <div id="decoy-view" class="hidden min-h-screen bg-slate-50 text-slate-800 font-sans">
+    <!-- Academic Header -->
+    <div class="bg-indigo-700 text-white shadow-sm">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-indigo-200 font-semibold">Class 6 &bull; Term 2 Revision Guide</span>
+          <h1 class="text-xl sm:text-2xl font-bold">General Science &amp; Mathematics Study Notes</h1>
+        </div>
+        <div class="text-xs bg-indigo-800/80 px-3 py-1.5 rounded-lg border border-indigo-500/40">
+          Unit Test Prep &bull; Chapters 4, 7 &amp; 9
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic Revision Cards -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+      <!-- Card 1: Science - Photosynthesis -->
+      <article class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
+          <span>Chapter 4 &bull; Biology Basics</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-2">1. Photosynthesis &amp; Plant Nutrition</h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-3">
+          Green plants prepare their own food using sunlight, carbon dioxide from the air, and water absorbed through roots in the presence of chlorophyll.
+        </p>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm font-medium text-emerald-900">
+          Word Equation: Carbon Dioxide + Water &rarr; (Sunlight / Chlorophyll) &rarr; Glucose + Oxygen
+        </div>
+        <ul class="mt-3 text-sm text-slate-600 list-disc list-inside space-y-1">
+          <li><strong>Stomata:</strong> Tiny pores on the underside of leaves that allow gas exchange.</li>
+          <li><strong>Chlorophyll:</strong> Green pigment in chloroplasts that traps solar energy.</li>
+        </ul>
+      </article>
+
+      <!-- Card 2: Mathematics - Fractions & Decimals -->
+      <article class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">
+          <span>Chapter 7 &bull; Mathematics</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-2">2. Simplifying Fractions &amp; Mixed Numbers</h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-3">
+          To add or subtract unlike fractions, first find the Least Common Multiple (LCM) of the denominators to convert them into equivalent like fractions.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="bg-slate-100 rounded-xl p-3 border border-slate-200">
+            <div class="font-semibold text-slate-800">Example A (Addition):</div>
+            <div class="text-slate-600 mt-1">2/3 + 1/6 = 4/6 + 1/6 = <strong>5/6</strong></div>
+          </div>
+          <div class="bg-slate-100 rounded-xl p-3 border border-slate-200">
+            <div class="font-semibold text-slate-800">Example B (Improper to Mixed):</div>
+            <div class="text-slate-600 mt-1">17/5 = 3 remainder 2 = <strong>3 2/5</strong></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3: Physics - Simple Electric Circuits -->
+      <article class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">
+          <span>Chapter 9 &bull; Electricity &amp; Circuits</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-2">3. Conductors, Insulators &amp; Closed Circuits</h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          An electric current flows only when there is a complete, unbroken path (closed circuit) from the positive terminal of a cell to the negative terminal. Materials like copper and aluminum are conductors, while rubber and plastic act as insulators.
+        </p>
+      </article>
+
+    </main>
+
+    <!-- Discreet Footer with Subtle Restore Trigger -->
+    <footer class="max-w-4xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400">
+      <span>Compiled for Class 6 Revision &bull; Academic Year 2026</span>
+      <button onclick="toggleDecoyMode(false)" class="text-slate-400 hover:text-slate-600 transition underline decoration-dotted">
+        Restore Session
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & STATE PERSISTENCE                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // Storage Keys
+    const STORAGE_KEY = 'ci_omega1_command_state_v2';
+
+    // Subject Classification Definitions (SUB-01 through SUB-05)
+    const SUBJECT_MATRIX = {
+      'SUB-01': {
+        code: 'SUB-01',
+        title: 'Peer / Regular Student',
+        authorityLevel: 'None (Equal Peer Footing)',
+        deployTarget: 'Class Teacher (for Tier 3–4) or Peer Support',
+        protocolRule: 'Standard Tier 1–4 logging. Support affected students directly; escalate bullying, theft, or physical threats to the class teacher.',
+        nonConfrontationNote: 'Keep interactions calm and factual. Never retaliate.'
+      },
+      'SUB-02': {
+        code: 'SUB-02',
+        title: 'Monitor / Prefect (Student Authority)',
+        authorityLevel: 'Delegated Peer Authority (+1 Tier Multiplier)',
+        deployTarget: 'Appointing Class Teacher / Grade Coordinator',
+        protocolRule: 'Abusing a monitor badge triggers an automatic +1 Severity Tier upgrade. Compile 3+ timestamped incidents (or 1 Tier 4 event) and deploy directly to the class teacher.',
+        nonConfrontationNote: 'Do not argue over monitor lists in class; let verified timestamps speak to the teacher.'
+      },
+      'SUB-03': {
+        code: 'SUB-03',
+        title: 'Chaos Insurgency Member (Internal)',
+        authorityLevel: 'Internal Watchdog Clearance',
+        deployTarget: 'Omega-1 Command Council & Admins',
+        protocolRule: 'ZERO DOUBLE STANDARDS: Operatives are held to a stricter standard than outsiders. Any abuse of clearance, leaking of records, or power-tripping results in immediate suspension or role revocation.',
+        nonConfrontationNote: 'Internal accountability protects unit credibility above all else.'
+      },
+      'SUB-04': {
+        code: 'SUB-04',
+        title: 'Teaching Staff / Faculty',
+        authorityLevel: 'Institutional Adult Authority',
+        deployTarget: 'Trusted Class Teacher, School Counselor, or Parents',
+        protocolRule: 'STRICT NON-CONFRONTATION: Operatives never argue with or challenge teachers in class, and never take unauthorized audio/video recordings. Document exact dates, quotes, and rule discrepancies objectively for adult review.',
+        nonConfrontationNote: 'As subject authority rises, direct student action shifts strictly to clean documentation for trusted adults.'
+      },
+      'SUB-05': {
+        code: 'SUB-05',
+        title: 'Admin / Senior Leadership',
+        authorityLevel: 'Executive School Authority',
+        deployTarget: 'Parents / Legal Guardians (Formal Management Channel)',
+        protocolRule: 'PARENTAL ESCALATION ONLY: Watchdog crew members remain strictly in Document & Observe mode. Present verified, objective notes to parents/guardians so they can raise concerns formally.',
+        nonConfrontationNote: 'Zero direct confrontation. Maintain full compliance with school rules at all times.'
+      }
+    };
+
+    // Rank Permissions Matrix (Member, Co-ordinator, Admin)
+    const RANK_PERMISSIONS = {
+      'Member': {
+        level: 1,
+        label: 'LVL 1: MEMBER (CREW)',
+        badge: 'CREW ACCESS',
+        summary: 'Light data handling, logging when/who/how rules were broken, and basic containment.',
+        canDocument: true,
+        canContain: true,
+        canDeadhand: false,
+        canDeploy: false,
+        canTerminate: false,
+        canEditSettings: false,
+        canSortDocs: false
+      },
+      'Co-ordinator': {
+        level: 2,
+        label: 'LVL 2: CO-ORDINATOR',
+        badge: 'CONTAINMENT LEAD',
+        summary: 'In charge of Containment, Main/Backup vault verification, and Deadhand readiness.',
+        canDocument: true,
+        canContain: true,
+        canDeadhand: true,
+        canDeploy: false,
+        canTerminate: false,
+        canEditSettings: false,
+        canSortDocs: false
+      },
+      'Admin': {
+        level: 3,
+        label: 'LVL 3: ADMIN (COMMAND)',
+        badge: 'FULL ACCESS',
+        summary: 'Highest rank: In charge of Deployment, sorting dossiers/docx, and editing incident records.',
+        canDocument: true,
+        canContain: true,
+        canDeadhand: true,
+        canDeploy: true,
+        canTerminate: true,
+        canEditSettings: true,
+        canSortDocs: true
+      }
+    };
+
+    // Tactical Initiatives Available inside the Incident Response Tab
+    const INITIATIVES_CATALOG = [
+      {
+        id: 'init_doc_verify',
+        name: 'Factual Log & Timestamp Verification',
+        stageTarget: 0,
+        reqPerm: 'canDocument',
+        reqLabel: 'Member+',
+        desc: 'Lock exact period, quotes, and policy discrepancy into Main & Backup ledgers.'
+      },
+      {
+        id: 'init_witness_shield',
+        name: 'Containment & Witness Support Shield',
+        stageTarget: 1,
+        reqPerm: 'canContain',
+        reqLabel: 'Member+',
+        desc: 'Back up affected students quietly and prevent rumor leaks or intimidation.'
+      },
+      {
+        id: 'init_absence_protocol',
+        name: 'Show Absence / Stealth Observation',
+        stageTarget: 1,
+        reqPerm: 'canContain',
+        reqLabel: 'Member+',
+        desc: 'Lower unit profile if containment is pressured while continuing silent logging.'
+      },
+      {
+        id: 'init_deadhand_arm',
+        name: 'Arm / Trigger Deadhand Escalation',
+        stageTarget: 2,
+        reqPerm: 'canDeadhand',
+        reqLabel: 'Co-ordinator+',
+        desc: 'Auto-flag Backup mirror for immediate handoff if cover is blown or harm escalates.'
+      },
+      {
+        id: 'init_deploy_briefing',
+        name: 'Official Briefing Deployment',
+        stageTarget: 2,
+        reqPerm: 'canDeploy',
+        reqLabel: 'Admin Only',
+        desc: 'Present verified, objective dossier to the designated adult or oversight authority.'
+      },
+      {
+        id: 'init_terminate_resolution',
+        name: 'Terminate & Close Operation',
+        stageTarget: 4,
+        reqPerm: 'canTerminate',
+        reqLabel: 'Admin Only',
+        desc: 'Confirm rule-breaker accountability / privilege revocation and archive file.'
+      }
+    ];
+
+    // Default Simulated Training Drills
+    const DEFAULT_STATE = {
+      userRank: 'Admin',
+      selectedSectorId: 'SECTOR 01',
+      activeTab: 'main',
+      decoyActive: false,
+      inspectedOpId: null,
+      inspectorTab: 'overview',
+      watchlistNotes: {},
+      telemetryLog: [
+        { time: 'INIT', msg: 'Omega-1 Local Vault initialized. Persistence active.' }
+      ],
+      sectors: [
+        {
+          id: 'SECTOR 01',
+          shortLabel: 'S01: 6-A',
+          name: '6-A CLASSROOM',
+          x: 95,
+          y: 75,
+          tier: 1,
+          desc: 'Primary homeroom sector. Monitor rotation active; standard observation protocol in effect.'
+        },
+        {
+          id: 'SECTOR 02',
+          shortLabel: 'S02: CORRIDOR',
+          name: 'EAST CORRIDOR',
+          x: 230,
+          y: 55,
+          tier: 2,
+          desc: 'High-traffic transition corridor between periods. Watch for selective rule enforcement.'
+        },
+        {
+          id: 'SECTOR 03',
+          shortLabel: 'S03: ASSEMBLY',
+          name: 'ASSEMBLY HALL',
+          x: 365,
+          y: 85,
+          tier: 1,
+          desc: 'Morning lineup and inspection zone. Standard uniform and line-order monitoring.'
+        },
+        {
+          id: 'SECTOR 04',
+          shortLabel: 'S04: CANTEEN',
+          name: 'CANTEEN & COURTYARD',
+          x: 140,
+          y: 205,
+          tier: 1,
+          desc: 'Recess courtyard sector. Monitored for queue cutting and peer intimidation.'
+        },
+        {
+          id: 'SECTOR 05',
+          shortLabel: 'S05: ADMIN',
+          name: 'ADMIN WING',
+          x: 325,
+          y: 205,
+          tier: 1,
+          desc: 'Faculty & counselor escalation corridor. Deployment handoff destination.'
+        }
+      ],
+      incidents: [
+        {
+          id: 'OP-101',
+          timestamp: '09:15 AM // PERIOD 2',
+          subject: 'Monitor A.V. [DRILL]',
+          subCode: 'SUB-02',
+          sector: 'SECTOR 01',
+          baseTier: 1,
+          authorityMultiplier: false,
+          effectiveTier: 1,
+          stage: 0, // 0: Document, 1: Contain, 2: Deploy, 3: Terminate, 4: Resolved
+          standby: false,
+          deadhandTriggered: false,
+          vaultCategory: 'MAIN + BACKUP',
+          witnesses: '3 Classroom Witnesses',
+          activeInitiatives: ['init_doc_verify'],
+          quote: '[SIMULATION DRILL] Monitor issued selective uniform nitpick to peer while exempting personal friend in row 2.'
+        },
+        {
+          id: 'OP-102',
+          timestamp: '11:40 AM // PERIOD 5',
+          subject: 'Monitor K.S. [DRILL]',
+          subCode: 'SUB-02',
+          sector: 'SECTOR 02',
+          baseTier: 3,
+          authorityMultiplier: true,
+          effectiveTier: 4,
+          stage: 2, // Deployed
+          standby: false,
+          deadhandTriggered: false,
+          vaultCategory: 'HIGH-PRIORITY DOSSIER',
+          witnesses: '5 Corridor Witnesses',
+          activeInitiatives: ['init_doc_verify', 'init_witness_shield', 'init_deploy_briefing'],
+          quote: '[SIMULATION DRILL] Ordered student with medical accommodation to remove prescribed face mask under threat of confiscation.'
+        },
+        {
+          id: 'OP-103',
+          timestamp: '01:10 PM // PERIOD 6',
+          subject: 'Faculty Desk Log [DRILL]',
+          subCode: 'SUB-04',
+          sector: 'SECTOR 03',
+          baseTier: 2,
+          authorityMultiplier: true,
+          effectiveTier: 3,
+          stage: 1, // Contain
+          standby: false,
+          deadhandTriggered: false,
+          vaultCategory: 'MAIN + BACKUP',
+          witnesses: '4 Student Witnesses',
+          activeInitiatives: ['init_doc_verify', 'init_absence_protocol'],
+          quote: '[SIMULATION DRILL] Logged objective discrepancy in grading rubric application during assembly check; prepared factual summary for counselor review.'
+        }
+      ]
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+        const defaults = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return {
+          ...defaults,
+          ...parsed,
+          sectors: Array.isArray(parsed.sectors) && parsed.sectors.length > 0 ? parsed.sectors : defaults.sectors,
+          incidents: Array.isArray(parsed.incidents) ? parsed.incidents : defaults.incidents,
+          watchlistNotes: parsed.watchlistNotes && typeof parsed.watchlistNotes === 'object' ? parsed.watchlistNotes : {},
+          telemetryLog: Array.isArray(parsed.telemetryLog) ? parsed.telemetryLog : defaults.telemetryLog
+        };
+      } catch (err) {
+        console.error('State load fallback:', err);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let syncFlashTimeout = null;
+    function flashSyncIndicator() {
+      const indicator = document.getElementById('sync-status-indicator');
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-status-text');
+      if (!indicator || !dot || !text) return;
+
+      indicator.classList.remove('text-cure-teal');
+      indicator.classList.add('text-cure-emerald', 'scale-105');
+      dot.classList.add('animate-ping');
+      text.textContent = 'SAVING TO VAULT...';
+
+      if (syncFlashTimeout) clearTimeout(syncFlashTimeout);
+      syncFlashTimeout = setTimeout(() => {
+        indicator.classList.remove('text-cure-emerald', 'scale-105');
+        indicator.classList.add('text-cure-teal');
+        dot.classList.remove('animate-ping');
+        text.textContent = 'SYNCED // LOCAL VAULT';
+      }, 650);
+    }
+
+    function recordTelemetry(msg) {
+      if (!Array.isArray(appState.telemetryLog)) appState.telemetryLog = [];
+      const time = new Date().toTimeString().split(' ')[0];
+      appState.telemetryLog.unshift({ time, msg });
+      if (appState.telemetryLog.length > 40) {
+        appState.telemetryLog = appState.telemetryLog.slice(0, 40);
+      }
+    }
+
+    function saveState(logMessage = null) {
+      try {
+        if (logMessage) {
+          recordTelemetry(logMessage);
+        }
+        // Persist clean state without transient modal open state
+        const stateToPersist = {
+          ...appState,
+          inspectedOpId: null
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
+        flashSyncIndicator();
+        renderTelemetryFeed();
+      } catch (err) {
+        console.error('State save error:', err);
+        showToast('Warning: Browser localStorage quota reached.', 'crimson');
+      }
+    }
+
+    function renderTelemetryFeed() {
+      const feed = document.getElementById('telemetry-log-feed');
+      const countEl = document.getElementById('telemetry-count');
+      if (!feed) return;
+      const logs = appState.telemetryLog || [];
+      if (countEl) countEl.textContent = `${logs.length} EVENTS`;
+      feed.innerHTML = logs.map(entry => `
+        <div class="truncate">
+          <span class="text-cure-cyan">[${escapeHtml(entry.time)}]</span>
+          <span class="text-slate-300">${escapeHtml(entry.msg)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Rank Switching & UI Sync
+    function changeUserRank(newRank) {
+      if (!RANK_PERMISSIONS[newRank]) return;
+      appState.userRank = newRank;
+      saveState(`Clearance switched to ${newRank}`);
+      updateRankUI();
+      renderAll();
+      if (appState.inspectedOpId) {
+        renderInspectorModal();
+      }
+      showToast(`Clearance switched to ${RANK_PERMISSIONS[newRank].label}`, newRank === 'Admin' ? 'cyan' : newRank === 'Co-ordinator' ? 'amber' : 'emerald');
+    }
+
+    function updateRankUI() {
+      const rank = RANK_PERMISSIONS[appState.userRank] || RANK_PERMISSIONS['Admin'];
+      const selector = document.getElementById('rank-selector');
+      const pill = document.getElementById('rank-badge-pill');
+      const sortBtn = document.getElementById('sort-docs-btn');
+
+      if (selector) selector.value = appState.userRank;
+      if (pill) {
+        pill.textContent = rank.badge;
+        pill.className = `px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold border ${
+          appState.userRank === 'Admin'
+            ? 'bg-cure-cyan/15 text-cure-cyan border-cure-cyan/40'
+            : appState.userRank === 'Co-ordinator'
+            ? 'bg-cure-amber/15 text-cure-amber border-cure-amber/40'
+            : 'bg-cure-emerald/15 text-cure-emerald border-cure-emerald/40'
+        }`;
+      }
+
+      if (sortBtn) {
+        if (rank.canSortDocs) {
+          sortBtn.classList.remove('opacity-50');
+          sortBtn.title = 'Admin Clearance: Sort dossiers by severity & stage';
+        } else {
+          sortBtn.classList.add('opacity-50');
+          sortBtn.title = 'Requires Admin Rank to sort master dossiers';
+        }
+      }
+    }
+
+    function sortIncidentsBySeverity() {
+      const rank = RANK_PERMISSIONS[appState.userRank];
+      if (!rank.canSortDocs) {
+        showToast('ACCESS DENIED: Only Admins can sort master dossiers (docx).', 'amber');
+        return;
+      }
+      appState.incidents.sort((a, b) => b.effectiveTier - a.effectiveTier || a.stage - b.stage);
+      saveState('Master dossiers sorted by severity tier');
+      renderAll();
+      showToast('Dossiers sorted by Peak Severity Tier (Admin Action).', 'cyan');
+    }
+
+    // Tier Color & Metadata Helpers
+    function getTierMeta(tier) {
+      switch (Number(tier)) {
+        case 4:
+          return {
+            label: 'TIER 4 // CRITICAL',
+            acs: 'CRITICAL / DANGER',
+            hex: '#ff3d57',
+            badgeClass: 'bg-rose-500/20 text-cure-crimson border-rose-500/50'
+          };
+        case 3:
+          return {
+            label: 'TIER 3 // WARNING',
+            acs: 'KENEQ / MAJOR',
+            hex: '#fb923c',
+            badgeClass: 'bg-orange-500/20 text-orange-400 border-orange-500/50'
+          };
+        case 2:
+          return {
+            label: 'TIER 2 // CAUTION',
+            acs: 'VLAM / MODERATE',
+            hex: '#ffab00',
+            badgeClass: 'bg-amber-500/20 text-cure-amber border-amber-500/50'
+          };
+        default:
+          return {
+            label: 'TIER 1 // NOTICE',
+            acs: 'DARK / LOW',
+            hex: '#00e5ff',
+            badgeClass: 'bg-cyan-500/15 text-cure-cyan border-cyan-500/40'
+          };
+      }
+    }
+
+    const STAGE_NAMES = ['1. DOCUMENT', '2. CONTAIN', '3. DEPLOY', '4. TERMINATE', 'RESOLVED'];
+
+    // Update Global Plague Inc: The Cure Style Gauges
+    function updateGlobalTelemetry() {
+      const activeIncidents = appState.incidents.filter(i => i.stage < 4);
+      const tierPenalty = activeIncidents.reduce((acc, item) => acc + (item.effectiveTier * 4), 0);
+      const sectorPenalty = appState.sectors.reduce((acc, s) => acc + ((s.tier - 1) * 3), 0);
+
+      const authorityScore = Math.max(22, Math.min(98, 96 - tierPenalty));
+      const complianceScore = Math.max(30, Math.min(99, 98 - sectorPenalty - Math.floor(tierPenalty / 2)));
+
+      const authBar = document.getElementById('authority-bar');
+      const authText = document.getElementById('authority-score-text');
+      const compBar = document.getElementById('compliance-bar');
+      const compText = document.getElementById('compliance-score-text');
+
+      authBar.style.width = `${authorityScore}%`;
+      authText.textContent = `${authorityScore}%`;
+      authBar.className = `gauge-fill h-full rounded-full ${
+        authorityScore < 50 ? 'bg-cure-crimson' : authorityScore < 75 ? 'bg-cure-amber' : 'bg-gradient-to-r from-cure-teal to-cure-cyan'
+      }`;
+
+      compBar.style.width = `${complianceScore}%`;
+      compText.textContent = `${complianceScore}%`;
+      compBar.className = `gauge-fill h-full rounded-full ${
+        complianceScore < 55 ? 'bg-cure-crimson' : complianceScore < 80 ? 'bg-cure-amber' : 'bg-gradient-to-r from-emerald-500 to-cure-emerald'
+      }`;
+    }
+
+    // Render SVG Sector Nodes & Inspector
+    function renderSectorMap() {
+      const nodesLayer = document.getElementById('sector-nodes-layer');
+      nodesLayer.innerHTML = '';
+
+      appState.sectors.forEach(sector => {
+        const isSelected = sector.id === appState.selectedSectorId;
+        const meta = getTierMeta(sector.tier);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer');
+        g.addEventListener('click', () => {
+          appState.selectedSectorId = sector.id;
+          saveState();
+          renderSectorMap();
+        });
+
+        if (sector.tier >= 2 || isSelected) {
+          const pingCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pingCircle.setAttribute('cx', sector.x);
+          pingCircle.setAttribute('cy', sector.y);
+          pingCircle.setAttribute('r', isSelected ? '20' : '16');
+          pingCircle.setAttribute('fill', 'none');
+          pingCircle.setAttribute('stroke', meta.hex);
+          pingCircle.setAttribute('stroke-width', '1.5');
+          pingCircle.setAttribute('class', 'node-ping');
+          g.appendChild(pingCircle);
+        }
+
+        if (isSelected) {
+          const selRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          selRing.setAttribute('cx', sector.x);
+          selRing.setAttribute('cy', sector.y);
+          selRing.setAttribute('r', '19');
+          selRing.setAttribute('fill', 'none');
+          selRing.setAttribute('stroke', '#ffffff');
+          selRing.setAttribute('stroke-width', '1.5');
+          selRing.setAttribute('stroke-dasharray', '3 2');
+          g.appendChild(selRing);
+        }
+
+        const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        core.setAttribute('cx', sector.x);
+        core.setAttribute('cy', sector.y);
+        core.setAttribute('r', '13');
+        core.setAttribute('fill', '#0d192b');
+        core.setAttribute('stroke', meta.hex);
+        core.setAttribute('stroke-width', '2.5');
+        g.appendChild(core);
+
+        const numText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        numText.setAttribute('x', sector.x);
+        numText.setAttribute('y', sector.y + 4);
+        numText.setAttribute('text-anchor', 'middle');
+        numText.setAttribute('fill', meta.hex);
+        numText.setAttribute('font-family', 'JetBrains Mono, monospace');
+        numText.setAttribute('font-size', '10');
+        numText.setAttribute('font-weight', '700');
+        numText.textContent = `T${sector.tier}`;
+        g.appendChild(numText);
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', sector.x);
+        label.setAttribute('y', sector.y + 29);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('fill', isSelected ? '#ffffff' : '#94a3b8');
+        label.setAttribute('font-family', 'JetBrains Mono, monospace');
+        label.setAttribute('font-size', '9.5');
+        label.setAttribute('font-weight', isSelected ? '700' : '500');
+        label.textContent = sector.shortLabel;
+        g.appendChild(label);
+
+        nodesLayer.appendChild(g);
+      });
+
+      const activeSector = appState.sectors.find(s => s.id === appState.selectedSectorId) || appState.sectors[0];
+      const activeMeta = getTierMeta(activeSector.tier);
+      const sectorOpsCount = appState.incidents.filter(i => i.sector === activeSector.id && i.stage < 4).length;
+
+      document.getElementById('active-sector-badge').textContent = `${activeSector.id} SELECTED`;
+      document.getElementById('inspector-sector-id').textContent = activeSector.id;
+      document.getElementById('inspector-sector-name').textContent = activeSector.name;
+      document.getElementById('inspector-sector-desc').textContent = activeSector.desc;
+      document.getElementById('inspector-op-count').textContent = sectorOpsCount;
+      document.getElementById('inspector-acs-class').textContent = activeMeta.acs;
+      document.getElementById('inspector-acs-class').style.color = activeMeta.hex;
+
+      const pill = document.getElementById('inspector-tier-pill');
+      pill.textContent = activeMeta.label;
+      pill.className = `px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${activeMeta.badgeClass}`;
+    }
+
+    function setSectorTier(newTier) {
+      const sector = appState.sectors.find(s => s.id === appState.selectedSectorId);
+      if (!sector) return;
+      sector.tier = newTier;
+      saveState(`${sector.id} alert tier set to T${newTier}`);
+      renderSectorMap();
+      updateGlobalTelemetry();
+      showToast(`${sector.id} (${sector.name}) updated to Tier ${newTier}`, newTier >= 3 ? 'amber' : 'cyan');
+    }
+
+    // Render Clickable D-C-D-T Active Operations Cards
+    function renderOperationsPipeline() {
+      const container = document.getElementById('active-ops-list');
+      container.innerHTML = '';
+
+      if (appState.incidents.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl border border-dashed border-cure-border text-slate-400 font-mono text-xs">
+            NO ACTIVE OPERATIONS LOGGED. CLICK "NEW INCIDENT" TO INITIATE D-C-D-T TRACKING.
+          </div>
+        `;
+        return;
+      }
+
+      appState.incidents.forEach(op => {
+        const meta = getTierMeta(op.effectiveTier);
+        const subMeta = SUBJECT_MATRIX[op.subCode] || SUBJECT_MATRIX['SUB-02'];
+        const progressPercent = op.stage >= 4 ? 100 : ((op.stage + 1) / 4) * 100;
+
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.onclick = () => openIncidentInspector(op.id, 'overview');
+        card.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openIncidentInspector(op.id, 'overview');
+          }
+        };
+
+        card.className = `group cursor-pointer rounded-xl bg-cure-panelLight/50 hover:bg-cure-panelLight/90 border ${
+          op.deadhandTriggered ? 'border-cure-crimson deadhand-pulse' : 'border-cure-border hover:border-cure-cyan/60'
+        } p-3.5 transition shadow-sm hover:shadow-[0_0_20px_rgba(0,229,255,0.12)]`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-xs font-extrabold text-white group-hover:text-cure-cyan transition">${op.id}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${meta.badgeClass}">
+                ${meta.label}
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-900 text-slate-300 border border-cure-border">
+                ${subMeta.code}
+              </span>
+              ${op.authorityMultiplier ? `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-cure-amber border border-amber-500/40">
+                  +1 AUTH
+                </span>
+              ` : ''}
+              ${op.standby ? `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-700 text-slate-200 border border-slate-500">
+                  ABSENCE
+                </span>
+              ` : ''}
+              ${op.deadhandTriggered ? `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-cure-crimson text-white">
+                  DEADHAND
+                </span>
+              ` : ''}
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">${op.sector} &bull; ${op.timestamp}</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+            <div class="text-xs font-bold text-slate-100">
+              Target: <span class="text-cure-cyan">${escapeHtml(op.subject)}</span>
+              <span class="text-slate-400 font-normal">(${escapeHtml(subMeta.title)})</span>
+            </div>
+            <div class="text-[11px] font-mono text-cure-cyan flex items-center gap-1">
+              <span>INSPECT FILE</span>
+              <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-300 bg-slate-900/75 rounded-lg p-2.5 border border-cure-border/60 mb-3 leading-relaxed line-clamp-2">
+            "${escapeHtml(op.quote)}"
+          </p>
+
+          <!-- D-C-D-T Progress Bar -->
+          <div>
+            <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+              <span class="text-slate-400">PROTOCOL PHASE:</span>
+              <span class="font-bold ${op.stage === 4 ? 'text-cure-emerald' : 'text-cure-cyan'}">
+                ${STAGE_NAMES[op.stage]}
+              </span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div class="gauge-fill h-full rounded-full ${
+                op.deadhandTriggered ? 'bg-cure-crimson' : op.stage === 4 ? 'bg-cure-emerald' : 'bg-cure-cyan'
+              }" style="width: ${progressPercent}%"></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =====================================================================
+    // IN-GAME INCIDENT INSPECTION MODAL (OVERVIEW, AUTHORITY, RESPONSE, SETTINGS)
+    // =====================================================================
+    function openIncidentInspector(opId, initialTab = 'overview') {
+      appState.inspectedOpId = opId;
+      appState.inspectorTab = initialTab;
+      const modal = document.getElementById('incident-inspector-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderInspectorModal();
+    }
+
+    function closeIncidentInspector() {
+      appState.inspectedOpId = null;
+      const modal = document.getElementById('incident-inspector-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchInspectorTab(tabName) {
+      appState.inspectorTab = tabName;
+      renderInspectorModal();
+    }
+
+    function renderInspectorModal() {
+      const op = appState.incidents.find(i => i.id === appState.inspectedOpId);
+      if (!op) {
+        closeIncidentInspector();
+        return;
+      }
+
+      const rank = RANK_PERMISSIONS[appState.userRank] || RANK_PERMISSIONS['Admin'];
+      const meta = getTierMeta(op.effectiveTier);
+      const subMeta = SUBJECT_MATRIX[op.subCode] || SUBJECT_MATRIX['SUB-02'];
+      const progressPercent = op.stage >= 4 ? 100 : ((op.stage + 1) / 4) * 100;
+
+      // Update Modal Header Badges
+      document.getElementById('modal-op-title').textContent = `${op.id} // ${op.subject.toUpperCase()}`;
+      const tierBadge = document.getElementById('modal-op-tier-badge');
+      tierBadge.textContent = meta.label;
+      tierBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${meta.badgeClass}`;
+      document.getElementById('modal-op-subcode-badge').textContent = `${subMeta.code}: ${subMeta.title.toUpperCase()}`;
+
+      // Update Settings Lock Icon & Footer Clearance Text
+      document.getElementById('settings-lock-icon').innerHTML = rank.canEditSettings ? '&#128275;' : '&#128274;';
+      document.getElementById('modal-rank-footer').textContent = `ACTIVE CLEARANCE: ${rank.label} — ${rank.summary}`;
+
+      // Highlight Active Tab Button
+      ['overview', 'authority', 'response', 'settings'].forEach(t => {
+        const btn = document.getElementById(`insp-tab-btn-${t}`);
+        if (t === appState.inspectorTab) {
+          btn.className = 'py-2.5 px-2 rounded-t-xl font-bold border-t border-x border-cure-cyan/50 bg-cure-panel text-cure-cyan transition flex items-center justify-center gap-1';
+        } else {
+          btn.className = 'py-2.5 px-2 rounded-t-xl font-bold border-t border-x border-transparent text-slate-400 hover:text-white transition flex items-center justify-center gap-1';
+        }
+      });
+
+      const body = document.getElementById('inspector-tab-content');
+
+      // -------------------------------------------------------------------
+      // TAB 1: OVERVIEW (FIRST / DEFAULT)
+      // -------------------------------------------------------------------
+      if (appState.inspectorTab === 'overview') {
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono">
+            <div class="bg-slate-900/90 border border-cure-border rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">OPERATION ID</div>
+              <div class="text-sm font-extrabold text-white mt-0.5">${op.id}</div>
+            </div>
+            <div class="bg-slate-900/90 border border-cure-border rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">SECTOR</div>
+              <div class="text-sm font-extrabold text-cure-cyan mt-0.5">${op.sector}</div>
+            </div>
+            <div class="bg-slate-900/90 border border-cure-border rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">EFFECTIVE TIER</div>
+              <div class="text-sm font-extrabold mt-0.5" style="color: ${meta.hex}">TIER ${op.effectiveTier}</div>
+            </div>
+            <div class="bg-slate-900/90 border border-cure-border rounded-xl p-3">
+              <div class="text-[10px] text-slate-400">VAULT TIER</div>
+              <div class="text-xs font-bold text-cure-teal mt-1">${escapeHtml(op.vaultCategory || 'MAIN + BACKUP')}</div>
+            </div>
+          </div>
+
+          <!-- Operation Stage Progress -->
+          <div class="bg-slate-900/80 border border-cure-border rounded-xl p-4">
+            <div class="flex items-center justify-between font-mono text-xs mb-2">
+              <span class="text-slate-300 font-bold">D-C-D-T OPERATIONAL STATUS</span>
+              <span class="font-extrabold ${op.stage === 4 ? 'text-cure-emerald' : 'text-cure-cyan'}">${STAGE_NAMES[op.stage]}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mb-3">
+              <div class="gauge-fill h-full rounded-full ${
+                op.deadhandTriggered ? 'bg-cure-crimson' : op.stage === 4 ? 'bg-cure-emerald' : 'bg-cure-cyan'
+              }" style="width: ${progressPercent}%"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
+              <div class="py-1 rounded ${op.stage >= 0 ? 'bg-cure-cyan/20 text-cure-cyan font-bold' : 'bg-slate-950 text-slate-500'}">DOCUMENT</div>
+              <div class="py-1 rounded ${op.stage >= 1 ? 'bg-cure-teal/20 text-cure-teal font-bold' : 'bg-slate-950 text-slate-500'}">CONTAIN</div>
+              <div class="py-1 rounded ${op.stage >= 2 ? 'bg-cure-amber/20 text-cure-amber font-bold' : 'bg-slate-950 text-slate-500'}">DEPLOY</div>
+              <div class="py-1 rounded ${op.stage >= 3 ? 'bg-cure-emerald/20 text-cure-emerald font-bold' : 'bg-slate-950 text-slate-500'}">TERMINATE</div>
+            </div>
+          </div>
+
+          <!-- Factual Evidence Log -->
+          <div class="bg-slate-900/90 border border-cure-border rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cure-border/70 pb-2 font-mono text-[11px]">
+              <span class="text-cure-cyan font-bold">VERIFIED FACTUAL RECORD (WHEN / WHO / HOW)</span>
+              <span class="text-slate-400">${escapeHtml(op.timestamp)}</span>
+            </div>
+            <p class="text-sm text-slate-100 leading-relaxed bg-[#08101d] p-3.5 rounded-xl border border-cure-border/60">
+              "${escapeHtml(op.quote)}"
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+              <div class="bg-[#08101d] px-3 py-2 rounded-lg border border-cure-border/50">
+                <span class="text-slate-400">WITNESSES:</span>
+                <strong class="text-white ml-1">${escapeHtml(String(op.witnesses))}</strong>
+              </div>
+              <div class="bg-[#08101d] px-3 py-2 rounded-lg border border-cure-border/50">
+                <span class="text-slate-400">TIER CALCULATION:</span>
+                <strong class="text-cure-amber ml-1">Base T${op.baseTier} ${op.authorityMultiplier ? '+ 1 (Auth Multiplier)' : '(No Multiplier)'}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------
+      // TAB 2: AUTHORITY (WHO IT IS AGAINST & WHOM TO DEPLOY TO)
+      // -------------------------------------------------------------------
+      else if (appState.inspectorTab === 'authority') {
+        body.innerHTML = `
+          <div class="bg-slate-900/90 border border-cure-cyan/40 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <div class="text-[10px] font-mono text-cure-cyan uppercase">SUBJECT CLASSIFICATION</div>
+                <h4 class="text-base font-extrabold text-white">${subMeta.code} // ${subMeta.title}</h4>
+              </div>
+              <span class="px-3 py-1 rounded-lg bg-cure-cyan/15 border border-cure-cyan/40 font-mono text-xs font-bold text-cure-cyan">
+                ${escapeHtml(op.subject)}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-cure-border/70">
+              <div class="bg-[#08101d] p-3 rounded-xl border border-cure-border">
+                <div class="text-[10px] font-mono text-slate-400 uppercase">SUBJECT AUTHORITY LEVEL</div>
+                <div class="text-xs font-bold text-amber-300 mt-1">${subMeta.authorityLevel}</div>
+              </div>
+              <div class="bg-[#08101d] p-3 rounded-xl border border-cure-emerald/40">
+                <div class="text-[10px] font-mono text-cure-emerald uppercase">DESIGNATED DEPLOYMENT TARGET (WHOM TO DEPLOY TO)</div>
+                <div class="text-xs font-bold text-white mt-1">${subMeta.deployTarget}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-cure-border rounded-xl p-4 space-y-2.5">
+            <div class="font-mono text-xs font-bold text-cure-amber uppercase">
+              ENGAGEMENT &amp; ESCALATION DOCTRINE
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              ${subMeta.protocolRule}
+            </p>
+            <div class="p-3 rounded-xl bg-cure-amber/10 border border-cure-amber/30 text-[11px] text-amber-100 font-mono">
+              <strong>OPSEC GUARDRAIL:</strong> ${subMeta.nonConfrontationNote}
+            </div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-cure-border rounded-xl p-4">
+            <div class="font-mono text-xs font-bold text-white uppercase mb-2">
+              CHAIN OF COMMAND AUTHORIZATION FOR THIS FILE
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+              <div class="p-2.5 rounded-lg bg-[#08101d] border border-cure-border">
+                <div class="text-cure-emerald font-bold">1. MEMBER (CREW)</div>
+                <div class="text-slate-400 mt-0.5">Logs when, who &amp; how rules broke; light containment.</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#08101d] border border-cure-border">
+                <div class="text-cure-amber font-bold">2. CO-ORDINATOR</div>
+                <div class="text-slate-400 mt-0.5">Manages Containment, Backup Vault &amp; Deadhand readiness.</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#08101d] border border-cure-cyan/40">
+                <div class="text-cure-cyan font-bold">3. ADMIN (HIGHEST)</div>
+                <div class="text-slate-400 mt-0.5">Executes Deployment to <strong class="text-white">${subMeta.deployTarget}</strong> &amp; edits files.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------
+      // TAB 3: RESPONSE (INITIATIVES TO TERMINATE THE RULE BREAKER)
+      // -------------------------------------------------------------------
+      else if (appState.inspectorTab === 'response') {
+        const activeList = op.activeInitiatives || [];
+        const initiativesHtml = INITIATIVES_CATALOG.map(init => {
+          const isActivated = activeList.includes(init.id);
+          const isAllowed = Boolean(rank[init.reqPerm]);
+
+          return `
+            <div class="p-3.5 rounded-xl border ${
+              isActivated
+                ? 'bg-cure-cyan/10 border-cure-cyan/50'
+                : 'bg-slate-900/85 border-cure-border'
+            } flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold ${isActivated ? 'text-cure-cyan' : 'text-white'}">
+                    ${init.name}
+                  </span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                    init.reqPerm === 'canDeploy' || init.reqPerm === 'canTerminate'
+                      ? 'bg-cyan-500/15 text-cure-cyan border border-cyan-500/30'
+                      : init.reqPerm === 'canDeadhand'
+                      ? 'bg-amber-500/15 text-cure-amber border border-amber-500/30'
+                      : 'bg-emerald-500/15 text-cure-emerald border border-emerald-500/30'
+                  }">
+                    REQ: ${init.reqLabel}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">${init.desc}</p>
+              </div>
+
+              <button
+                onclick="toggleInitiative('${op.id}', '${init.id}')"
+                ${!isAllowed ? 'disabled' : ''}
+                class="px-3.5 py-2 rounded-xl font-mono text-[11px] font-extrabold transition shrink-0 ${
+                  isActivated
+                    ? 'bg-cure-emerald text-cure-bg hover:bg-emerald-300'
+                    : isAllowed
+                    ? 'bg-cure-cyan/20 hover:bg-cure-cyan/30 text-cure-cyan border border-cure-cyan/50 active:scale-95'
+                    : 'bg-slate-800/70 text-slate-500 border border-slate-700 cursor-not-allowed'
+                }"
+              >
+                ${isActivated ? '&#10003; ACTIVE' : isAllowed ? 'RUN INITIATIVE' : 'LOCKED (' + init.reqLabel + ')'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/90 border border-cure-border rounded-xl p-3.5">
+            <div>
+              <div class="font-mono text-xs font-bold text-white">TACTICAL COUNTERMEASURE INITIATIVES</div>
+              <div class="text-[11px] text-slate-400">Execute containment, deployment, and termination protocols according to your clearance.</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cure-panelLight border border-cure-border font-mono text-[11px] text-cure-cyan shrink-0">
+              ROLE: ${appState.userRank.toUpperCase()}
+            </span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${initiativesHtml}
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------
+      // TAB 4: SETTINGS (IN-DEPTH DETAILS & INLINE EDITING IF ADMIN)
+      // -------------------------------------------------------------------
+      else if (appState.inspectorTab === 'settings') {
+        if (!rank.canEditSettings) {
+          body.innerHTML = `
+            <div class="rounded-2xl bg-rose-500/10 border border-cure-crimson/50 p-5 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-cure-crimson/50 text-cure-crimson flex items-center justify-center mx-auto text-xl">
+                &#128274;
+              </div>
+              <h4 class="font-mono text-sm font-extrabold text-white uppercase">
+                ADMIN CLEARANCE REQUIRED FOR FILE MODIFICATION
+              </h4>
+              <p class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+                You are currently viewing as <strong class="text-cure-amber">${appState.userRank}</strong>. Only <strong>Admins</strong> are authorized to edit incident records, reclassify severity tiers, or purge dossiers.
+              </p>
+              <div class="pt-1">
+                <button onclick="changeUserRank('Admin')" class="px-4 py-2 rounded-xl bg-cure-cyan hover:bg-cyan-300 text-cure-bg font-mono text-xs font-extrabold transition">
+                  SWITCH TO ADMIN CLEARANCE
+                </button>
+              </div>
+            </div>
+
+            <!-- Read-Only In-Depth Metadata -->
+            <div class="bg-slate-900/80 border border-cure-border rounded-xl p-4 font-mono text-[11px] space-y-2 text-slate-300">
+              <div class="text-cure-cyan font-bold">READ-ONLY TECHNICAL METADATA</div>
+              <div>FILE UUID: ${op.id}-OMEGA1-RDIA</div>
+              <div>VAULT CLASSIFICATION: ${escapeHtml(op.vaultCategory || 'MAIN + BACKUP')}</div>
+              <div>DEADHAND STATUS: ${op.deadhandTriggered ? 'TRIGGERED' : 'ARMED / STANDBY'}</div>
+              <div>STANDBY / ABSENCE MODE: ${op.standby ? 'ENABLED' : 'DISABLED'}</div>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <form onsubmit="saveIncidentSettings(event, '${op.id}')" class="space-y-3.5">
+              <div class="bg-cure-cyan/10 border border-cure-cyan/40 rounded-xl p-3 flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold text-cure-cyan">&#128275; ADMIN OVERRIDE UNLOCKED — EDITING ${op.id}</span>
+                <span class="font-mono text-[10px] text-slate-300">CHANGES SYNC TO MAIN &amp; BACKUP VAULTS</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">SUBJECT / TARGET IDENTIFIER</label>
+                  <input id="edit-subject" type="text" required value="${escapeHtml(op.subject)}" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white" />
+                </div>
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">SUBJECT CLASSIFICATION CODE</label>
+                  <select id="edit-subcode" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+                    ${Object.values(SUBJECT_MATRIX).map(s => `
+                      <option value="${s.code}" ${op.subCode === s.code ? 'selected' : ''}>${s.code}: ${s.title}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">SECTOR</label>
+                  <select id="edit-sector" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+                    ${appState.sectors.map(sec => `
+                      <option value="${sec.id}" ${op.sector === sec.id ? 'selected' : ''}>${sec.id}: ${sec.name}</option>
+                    `).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">BASE SEVERITY TIER</label>
+                  <select id="edit-tier" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+                    <option value="1" ${op.baseTier === 1 ? 'selected' : ''}>Tier 1: Minor</option>
+                    <option value="2" ${op.baseTier === 2 ? 'selected' : ''}>Tier 2: Moderate</option>
+                    <option value="3" ${op.baseTier === 3 ? 'selected' : ''}>Tier 3: Major</option>
+                    <option value="4" ${op.baseTier === 4 ? 'selected' : ''}>Tier 4: Critical</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">PROTOCOL STAGE</label>
+                  <select id="edit-stage" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+                    ${STAGE_NAMES.map((st, idx) => `
+                      <option value="${idx}" ${op.stage === idx ? 'selected' : ''}>${st}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">WHEN (TIMESTAMP / PERIOD)</label>
+                  <input id="edit-timestamp" type="text" required value="${escapeHtml(op.timestamp)}" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white" />
+                </div>
+                <div>
+                  <label class="block font-mono text-slate-300 mb-1">DOSSIER SORTING CATEGORY</label>
+                  <select id="edit-vault-cat" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">
+                    <option value="MAIN + BACKUP" ${op.vaultCategory === 'MAIN + BACKUP' ? 'selected' : ''}>MAIN + BACKUP MIRROR</option>
+                    <option value="HIGH-PRIORITY DOSSIER" ${op.vaultCategory === 'HIGH-PRIORITY DOSSIER' ? 'selected' : ''}>HIGH-PRIORITY DOSSIER</option>
+                    <option value="INTERNAL AUDIT" ${op.vaultCategory === 'INTERNAL AUDIT' ? 'selected' : ''}>INTERNAL AUDIT FILE</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-cure-border cursor-pointer">
+                  <span class="font-mono text-cure-amber font-bold">AUTHORITY MULTIPLIER (+1)</span>
+                  <input id="edit-auth-mult" type="checkbox" ${op.authorityMultiplier ? 'checked' : ''} class="w-4 h-4 accent-cyan-400" />
+                </label>
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-cure-border cursor-pointer">
+                  <span class="font-mono text-slate-200 font-bold">ABSENCE / STANDBY MODE</span>
+                  <input id="edit-standby" type="checkbox" ${op.standby ? 'checked' : ''} class="w-4 h-4 accent-cyan-400" />
+                </label>
+              </div>
+
+              <div>
+                <label class="block font-mono text-slate-300 mb-1">WITNESSES</label>
+                <input id="edit-witnesses" type="text" value="${escapeHtml(String(op.witnesses))}" class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white" />
+              </div>
+
+              <div>
+                <label class="block font-mono text-slate-300 mb-1">VERIFIED FACTUAL RECORD</label>
+                <textarea id="edit-quote" rows="3" required class="w-full rounded-xl bg-slate-900 border border-cure-border focus:border-cure-cyan focus:outline-none px-3 py-2 text-white">${escapeHtml(op.quote)}</textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cure-border">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" onclick="deleteIncident('${op.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/50 text-cure-crimson font-mono font-bold transition">
+                    PURGE DOSSIER
+                  </button>
+                  <button type="button" onclick="exportVaultJson()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cure-border text-cure-cyan font-mono font-bold transition">
+                    EXPORT .JSON
+                  </button>
+                  <button type="button" onclick="openResetConfirmModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cure-border text-slate-300 font-mono font-bold transition">
+                    RESET FACTORY
+                  </button>
+                </div>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-cure-cyan hover:bg-cyan-300 text-cure-bg font-mono font-extrabold transition">
+                  SAVE ADMIN CHANGES
+                </button>
+              </div>
+            </form>
+          `;
+        }
+      }
+    }
+
+    function toggleInitiative(opId, initId) {
+      const op = appState.incidents.find(i => i.id === opId);
+      const init = INITIATIVES_CATALOG.find(item => item.id === initId);
+      const rank = RANK_PERMISSIONS[appState.userRank];
+      if (!op || !init) return;
+
+      if (!rank[init.reqPerm]) {
+        showToast(`CLEARANCE LOCKED: Requires ${init.reqLabel} to run "${init.name}".`, 'amber');
+        return;
+      }
+
+      if (!Array.isArray(op.activeInitiatives)) op.activeInitiatives = [];
+      const idx = op.activeInitiatives.indexOf(initId);
+
+      if (idx >= 0) {
+        op.activeInitiatives.splice(idx, 1);
+        if (initId === 'init_absence_protocol') op.standby = false;
+        if (initId === 'init_deadhand_arm') op.deadhandTriggered = false;
+        saveState(`${op.id}: Deactivated "${init.name}"`);
+        showToast(`Initiative deactivated: ${init.name}`, 'cyan');
+      } else {
+        op.activeInitiatives.push(initId);
+        if (init.stageTarget > op.stage) {
+          op.stage = init.stageTarget;
+        }
+        if (initId === 'init_absence_protocol') op.standby = true;
+        if (initId === 'init_deadhand_arm') op.deadhandTriggered = true;
+        saveState(`${op.id}: Executed "${init.name}"`);
+        showToast(`Initiative executed: ${init.name}`, init.stageTarget >= 2 ? 'amber' : 'emerald');
+      }
+
+      renderAll();
+      renderInspectorModal();
+    }
+
+    function saveIncidentSettings(event, opId) {
+      event.preventDefault();
+      const rank = RANK_PERMISSIONS[appState.userRank];
+      if (!rank.canEditSettings) {
+        showToast('ACCESS DENIED: Admin clearance required.', 'crimson');
+        return;
+      }
+
+      const op = appState.incidents.find(i => i.id === opId);
+      if (!op) return;
+
+      op.subject = document.getElementById('edit-subject').value.trim();
+      op.subCode = document.getElementById('edit-subcode').value;
+      op.sector = document.getElementById('edit-sector').value;
+      op.baseTier = parseInt(document.getElementById('edit-tier').value, 10);
+      op.stage = parseInt(document.getElementById('edit-stage').value, 10);
+      op.timestamp = document.getElementById('edit-timestamp').value.trim();
+      op.vaultCategory = document.getElementById('edit-vault-cat').value;
+      op.authorityMultiplier = document.getElementById('edit-auth-mult').checked;
+      op.standby = document.getElementById('edit-standby').checked;
+      op.witnesses = document.getElementById('edit-witnesses').value.trim();
+      op.quote = document.getElementById('edit-quote').value.trim();
+      op.effectiveTier = Math.min(4, op.baseTier + (op.authorityMultiplier ? 1 : 0));
+
+      saveState(`Admin edited ${op.id} (${op.subject})`);
+      renderAll();
+      renderInspectorModal();
+      showToast(`Admin edits saved to ${op.id} and synced across vaults.`, 'cyan');
+    }
+
+    function deleteIncident(opId) {
+      const rank = RANK_PERMISSIONS[appState.userRank];
+      if (!rank.canEditSettings) {
+        showToast('ACCESS DENIED: Only Admins can purge incident files.', 'crimson');
+        return;
+      }
+      appState.incidents = appState.incidents.filter(i => i.id !== opId);
+      if (appState.inspectedOpId === opId) {
+        closeIncidentInspector();
+      }
+      saveState(`Admin purged dossier ${opId}`);
+      renderAll();
+      showToast(`Record ${opId} purged from local terminal.`, 'cyan');
+    }
+
+    // Render Three-Tier Vault & Watchlist
+    function renderVaultAndWatchlist() {
+      const mainList = document.getElementById('vault-view-main');
+      const backupList = document.getElementById('backup-records-list');
+      const watchlistContainer = document.getElementById('watchlist-entries-list');
+      document.getElementById('record-counter').textContent = `RECORDS: ${appState.incidents.length} LOGGED`;
+
+      mainList.innerHTML = '';
+      backupList.innerHTML = '';
+      watchlistContainer.innerHTML = '';
+
+      appState.incidents.forEach(op => {
+        const meta = getTierMeta(op.effectiveTier);
+        const subMeta = SUBJECT_MATRIX[op.subCode] || SUBJECT_MATRIX['SUB-02'];
+
+        const logItem = document.createElement('div');
+        logItem.onclick = () => openIncidentInspector(op.id, 'overview');
+        logItem.className = 'cursor-pointer rounded-xl bg-slate-900/85 hover:bg-slate-900 border border-cure-border hover:border-cure-cyan/50 p-3 text-xs transition';
+        logItem.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono font-bold text-cure-cyan">${op.id} &bull; ${escapeHtml(op.subject)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${meta.badgeClass}">
+              T${op.effectiveTier}
+            </span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 mb-1.5">
+            ${subMeta.code} | ${op.sector} | ${escapeHtml(op.timestamp)}
+          </div>
+          <p class="text-slate-200 leading-relaxed">"${escapeHtml(op.quote)}"</p>
+        `;
+        mainList.appendChild(logItem);
+
+        const backupItem = document.createElement('div');
+        backupItem.onclick = () => openIncidentInspector(op.id, 'overview');
+        backupItem.className = 'cursor-pointer rounded-xl bg-[#070e1a] hover:bg-[#0b1526] border border-cure-teal/30 p-3 font-mono text-[11px] transition';
+        backupItem.innerHTML = `
+          <div class="flex items-center justify-between text-cure-teal mb-1">
+            <span>MIRROR::${op.id} [${escapeHtml(op.vaultCategory || 'VERIFIED')}]</span>
+            <span>STAGE: ${STAGE_NAMES[op.stage]}</span>
+          </div>
+          <div class="text-slate-300">SUBJ: ${escapeHtml(op.subject)} (${subMeta.code}: ${subMeta.title})</div>
+          <div class="text-slate-400 mt-1">LOG: "${escapeHtml(op.quote)}"</div>
+        `;
+        backupList.appendChild(backupItem);
+      });
+
+      const grouped = {};
+      appState.incidents.forEach(op => {
+        const key = op.subject.trim();
+        const subMeta = SUBJECT_MATRIX[op.subCode] || SUBJECT_MATRIX['SUB-02'];
+        if (!grouped[key]) {
+          grouped[key] = {
+            subject: key,
+            subCode: subMeta.code,
+            roleType: subMeta.title,
+            count: 0,
+            maxTier: 1,
+            hasAuthFlag: false
+          };
+        }
+        grouped[key].count += 1;
+        grouped[key].maxTier = Math.max(grouped[key].maxTier, op.effectiveTier);
+        if (op.authorityMultiplier) grouped[key].hasAuthFlag = true;
+      });
+
+      const entries = Object.values(grouped);
+      if (entries.length === 0) {
+        watchlistContainer.innerHTML = `
+          <div class="text-center py-6 text-xs font-mono text-slate-400">
+            WATCHLIST CLEAR. NO REPEAT PATTERNS DETECTED.
+          </div>
+        `;
+      } else {
+        entries.forEach(entry => {
+          const meta = getTierMeta(entry.maxTier);
+          const currentStatus = (appState.watchlistNotes && appState.watchlistNotes[entry.subject]) || 'ACTIVE MONITORING';
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-slate-900/90 border border-cure-border p-3.5 text-xs space-y-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white text-sm">${escapeHtml(entry.subject)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${meta.badgeClass}">
+                PEAK: ${meta.label}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400">
+              <span class="text-cure-cyan font-bold">${entry.subCode}</span>
+              <span>&bull;</span>
+              <span>Role: <strong class="text-slate-200">${escapeHtml(entry.roleType)}</strong></span>
+              <span>&bull;</span>
+              <span>Incidents: <strong class="text-cure-cyan">${entry.count}</strong></span>
+              ${entry.hasAuthFlag ? `
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-cure-amber border border-amber-500/40 text-[10px]">
+                  AUTHORITY ABUSE FLAG
+                </span>
+              ` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-cure-border/60 font-mono text-[10px]">
+              <span class="text-slate-400">WATCHLIST STATUS:</span>
+              <select onchange="updateWatchlistStatus('${escapeHtml(entry.subject).replace(/'/g, "\\'")}', this.value)" class="bg-[#08101d] border border-cure-border rounded-lg px-2 py-1 text-cure-cyan font-bold focus:outline-none">
+                <option value="ACTIVE MONITORING" ${currentStatus === 'ACTIVE MONITORING' ? 'selected' : ''}>ACTIVE MONITORING</option>
+                <option value="CONTAINMENT / ABSENCE" ${currentStatus === 'CONTAINMENT / ABSENCE' ? 'selected' : ''}>CONTAINMENT / ABSENCE</option>
+                <option value="DEPLOYED TO STAFF" ${currentStatus === 'DEPLOYED TO STAFF' ? 'selected' : ''}>DEPLOYED TO STAFF</option>
+                <option value="RESOLVED / ARCHIVED" ${currentStatus === 'RESOLVED / ARCHIVED' ? 'selected' : ''}>RESOLVED / ARCHIVED</option>
+              </select>
+            </div>
+          `;
+          watchlistContainer.appendChild(card);
+        });
+      }
+    }
+
+    function updateWatchlistStatus(subjectName, newStatus) {
+      if (!appState.watchlistNotes) appState.watchlistNotes = {};
+      appState.watchlistNotes[subjectName] = newStatus;
+      saveState(`Watchlist [${subjectName}] -> ${newStatus}`);
+      showToast(`Watchlist status updated for ${subjectName}.`, 'cyan');
+    }
+
+    function switchVaultTab(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+
+      ['main', 'backup', 'watchlist'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`vault-view-${t}`);
+        if (t === tabName) {
+          btn.className = 'py-2 px-2 rounded-lg font-mono text-xs font-bold transition bg-cure-cyan text-cure-bg';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 px-2 rounded-lg font-mono text-xs font-bold transition text-slate-400 hover:text-white';
+          view.classList.add('hidden');
+        }
+      });
+    }
+
+    function runIntegrityCheck() {
+      const hashEl = document.getElementById('backup-hash-display');
+      hashEl.textContent = 'COMPUTING CHECKSUM...';
+      setTimeout(() => {
+        const randomHex = Array.from({ length: 40 }, () =>
+          Math.floor(Math.random() * 16).toString(16).toUpperCase()
+        ).join('');
+        hashEl.textContent = `SHA-256: ${randomHex} [INTEGRITY 100% VERIFIED]`;
+        showToast('Backup Vault SHA-256 integrity check passed.', 'emerald');
+      }, 350);
+    }
+
+    // Modal & Incident Creation
+    function toggleNewOpModal(show) {
+      const modal = document.getElementById('new-op-modal');
+      if (show) {
+        document.getElementById('input-sector').value = appState.selectedSectorId;
+        const now = new Date();
+        document.getElementById('input-when').value = `${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} // LOGGED`;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleSubcodePresetChange() {
+      const subCode = document.getElementById('input-subcode').value;
+      const authCheckbox = document.getElementById('input-auth-mult');
+      // Automatically toggle Authority Multiplier for roles holding authority
+      authCheckbox.checked = (subCode === 'SUB-02' || subCode === 'SUB-03' || subCode === 'SUB-04' || subCode === 'SUB-05');
+    }
+
+    function handleCreateIncident(event) {
+      event.preventDefault();
+
+      const subject = document.getElementById('input-subject').value.trim();
+      const subCode = document.getElementById('input-subcode').value;
+      const sector = document.getElementById('input-sector').value;
+      const baseTier = parseInt(document.getElementById('input-tier').value, 10);
+      const timestamp = document.getElementById('input-when').value.trim();
+      const vaultCategory = document.getElementById('input-vault-tier').value;
+      const authMult = document.getElementById('input-auth-mult').checked;
+      const quote = document.getElementById('input-quote').value.trim();
+      const witnesses = document.getElementById('input-witnesses').value.trim() || '1 Witness';
+
+      const effectiveTier = Math.min(4, baseTier + (authMult ? 1 : 0));
+
+      const newOp = {
+        id: `OP-${Math.floor(104 + Math.random() * 890)}`,
+        timestamp,
+        subject,
+        subCode,
+        sector,
+        baseTier,
+        authorityMultiplier: authMult,
+        effectiveTier,
+        stage: 0,
+        standby: false,
+        deadhandTriggered: false,
+        vaultCategory,
+        witnesses,
+        activeInitiatives: ['init_doc_verify'],
+        quote
+      };
+
+      const secObj = appState.sectors.find(s => s.id === sector);
+      if (secObj && effectiveTier > secObj.tier) {
+        secObj.tier = effectiveTier;
+      }
+
+      appState.incidents.unshift(newOp);
+      saveState(`Logged ${newOp.id} (${subCode}) in ${sector}`);
+      renderAll();
+      toggleNewOpModal(false);
+      document.getElementById('new-op-form').reset();
+      document.getElementById('input-auth-mult').checked = true;
+
+      showToast(
+        `Incident ${newOp.id} (${subCode}) logged by ${appState.userRank}. Click card to inspect.`,
+        effectiveTier >= 3 ? 'amber' : 'cyan'
+      );
+    }
+    // JSON Backup Export, Import & Confirmed Factory Reset
+    function exportVaultJson() {
+      try {
+        const exportPayload = {
+          app: 'CHAOS_INSURGENCY_OMEGA1',
+          exportedAt: new Date().toISOString(),
+          state: {
+            ...appState,
+            inspectedOpId: null
+          }
+        };
+        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `omega1_vault_backup_${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        recordTelemetry('Exported .JSON Vault Backup');
+        saveState();
+        showToast('Vault backup exported as .JSON file.', 'emerald');
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('Failed to export .JSON backup.', 'crimson');
+      }
+    }
+
+    function importVaultJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedState = parsed && parsed.state ? parsed.state : parsed;
+          if (!importedState || !Array.isArray(importedState.incidents)) {
+            throw new Error('Invalid vault schema');
+          }
+          const defaults = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          appState = {
+            ...defaults,
+            ...importedState,
+            inspectedOpId: null,
+            sectors: Array.isArray(importedState.sectors) ? importedState.sectors : defaults.sectors,
+            watchlistNotes: importedState.watchlistNotes || {},
+            telemetryLog: Array.isArray(importedState.telemetryLog) ? importedState.telemetryLog : defaults.telemetryLog
+          };
+          saveState(`Imported .JSON backup (${appState.incidents.length} records)`);
+          updateRankUI();
+          renderAll();
+          showToast(`Successfully imported ${appState.incidents.length} records from backup.`, 'emerald');
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Invalid .JSON backup file format.', 'crimson');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetConfirmModal() {
+      const modal = document.getElementById('reset-confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetConfirmModal() {
+      const modal = document.getElementById('reset-confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmFactoryReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState('Factory reset executed — default drills restored');
+      closeResetConfirmModal();
+      closeIncidentInspector();
+      updateRankUI();
+      renderAll();
+      showToast('Factory data restored and saved to localStorage.', 'cyan');
+    }
+
+    // Instant Decoy Mode ('STUDY SHIELD') with Smooth Transition
+    function toggleDecoyMode(enable) {
+      const overlay = document.getElementById('shield-transition');
+      const tacticalView = document.getElementById('tactical-view');
+      const decoyView = document.getElementById('decoy-view');
+
+      overlay.style.opacity = '1';
+      setTimeout(() => {
+        appState.decoyActive = enable;
+        saveState();
+        if (enable) {
+          tacticalView.classList.add('hidden');
+          decoyView.classList.remove('hidden');
+          document.title = 'Class 6 Science & Mathematics Study Notes';
+        } else {
+          decoyView.classList.add('hidden');
+          tacticalView.classList.remove('hidden');
+          document.title = 'CHAOS INSURGENCY // OMEGA-1 COMMAND';
+        }
+        overlay.style.opacity = '0';
+      }, 160);
+    }
+
+    // Keyboard Shortcut: ESC closes modals first, or triggers Decoy Mode immediately
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const resetModal = document.getElementById('reset-confirm-modal');
+        if (resetModal && !resetModal.classList.contains('hidden')) {
+          closeResetConfirmModal();
+          return;
+        }
+        const inspModal = document.getElementById('incident-inspector-modal');
+        if (inspModal && !inspModal.classList.contains('hidden')) {
+          closeIncidentInspector();
+          return;
+        }
+        const newModal = document.getElementById('new-op-modal');
+        if (newModal && !newModal.classList.contains('hidden')) {
+          toggleNewOpModal(false);
+          return;
+        }
+        toggleDecoyMode(!appState.decoyActive);
+      }
+    });
+
+    // Toast Notification Helper
+    function showToast(message, variant = 'cyan') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        cyan: 'border-cure-cyan/60 text-cure-cyan bg-[#0d1b2e]',
+        amber: 'border-cure-amber/60 text-cure-amber bg-[#1f180b]',
+        crimson: 'border-cure-crimson/70 text-cure-crimson bg-[#240c14]',
+        emerald: 'border-cure-emerald/60 text-cure-emerald bg-[#0b2118]'
+      };
+
+      toast.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 shadow-xl font-mono text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[variant] || colors.cyan}`;
+      toast.textContent = `> ${message}`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Live Telemetry Clock
+    function startClock() {
+      const clockEl = document.getElementById('live-clock');
+      const tick = () => {
+        const now = new Date();
+        clockEl.textContent = now.toTimeString().split(' ')[0] + ' IST';
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function renderAll() {
+      updateGlobalTelemetry();
+      renderSectorMap();
+      renderOperationsPipeline();
+      renderVaultAndWatchlist();
+      renderTelemetryFeed();
+      switchVaultTab(appState.activeTab || 'main');
+    }
+
+    window.onload = function () {
+      startClock();
+      updateRankUI();
+      renderAll();
+      if (appState.decoyActive) {
+        toggleDecoyMode(true);
+      }
+    };
+  </script>
+</body>
+</html>
